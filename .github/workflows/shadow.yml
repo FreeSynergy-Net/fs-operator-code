@@ -26,8 +26,18 @@ jobs:
           done < crates/fs-operator-code/tests/data/shadow-repos.txt
           ls -d "$RUNNER_TEMP"/repos/*/ | sed 's|/$||' > "$RUNNER_TEMP/repos.txt"
           wc -l "$RUNNER_TEMP/repos.txt"
+      - name: The licence lists (the data of the licence rule)
+        run: |
+          git clone --depth 1 --quiet --branch unreviewed/c10-first https://github.com/FreeSynergy-Net/fs-data-licenses.git "$RUNNER_TEMP/licences"
+          jq -r '.licenses[].licenseId' "$RUNNER_TEMP/licences/spdx/licenses.json" > "$RUNNER_TEMP/known.txt"
+          jq -r '.exceptions[].licenseExceptionId' "$RUNNER_TEMP/licences/spdx/exceptions.json" > "$RUNNER_TEMP/exceptions.txt"
+          cp crates/fs-operator-code/tests/data/allowed-licences.txt "$RUNNER_TEMP/allowed.txt"
+          wc -l "$RUNNER_TEMP/known.txt" "$RUNNER_TEMP/exceptions.txt" "$RUNNER_TEMP/allowed.txt"
       - name: The new rules (the ignored row writes the report)
         env:
+          FS_SHADOW_KNOWN: ${{ runner.temp }}/known.txt
+          FS_SHADOW_ALLOWED: ${{ runner.temp }}/allowed.txt
+          FS_SHADOW_EXCEPTIONS: ${{ runner.temp }}/exceptions.txt
           FS_SHADOW_REPOS: ${{ runner.temp }}/repos.txt
           FS_SHADOW_REPORT: ${{ runner.temp }}/shadow-new.tsv
         run: cargo test -p fs-operator-code --config .fs/ci-patch.toml --test shadow_run -- --ignored --nocapture

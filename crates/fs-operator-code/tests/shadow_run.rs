@@ -12,7 +12,22 @@ use std::path::Path;
 
 use fs_core_operators::{Check, Outcome};
 use fs_object_finding::Finding;
-use fs_operator_code::{FileLength, ModuleDoc, NoLogicInLib, PatternLine, SourceFile};
+use fs_operator_code::{
+    FileLength, LicencePolicy, ModuleDoc, NoLogicInLib, PatternLine, SourceFile,
+};
+
+/// The ids of a plain list file named by the environment variable `name` (one id per line, `#` starts a comment line); `None` when the
+/// variable is not set or the file cannot be read.
+fn ids(name: &str) -> Option<Vec<String>> {
+    let text = fs::read_to_string(std::env::var_os(name)?).ok()?;
+    Some(
+        text.lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty() && !line.starts_with('#'))
+            .map(str::to_owned)
+            .collect(),
+    )
+}
 
 /// The folders the old tool does not enter either.
 const SKIPPED: [&str; 3] = [".git", "target", "node_modules"];
@@ -28,7 +43,9 @@ fn rust_files(folder: &Path, out: &mut Vec<std::path::PathBuf>) {
             if !SKIPPED.iter().any(|skipped| name == *skipped) {
                 rust_files(&path, out);
             }
-        } else if path.extension().is_some_and(|extension| extension == "rs") {
+        } else if path.extension().is_some_and(|extension| extension == "rs")
+            || name == "Cargo.toml"
+        {
             out.push(path);
         }
     }
@@ -50,6 +67,19 @@ fn the_source_rules_over_many_checkouts_are_written_as_a_report() {
     ) else {
         eprintln!("NOT RUN: FS_SHADOW_REPOS and FS_SHADOW_REPORT are not set");
         return;
+    };
+    // the licence rule runs only when its three lists are given (FS_SHADOW_KNOWN, FS_SHADOW_ALLOWED, FS_SHADOW_EXCEPTIONS)
+    let licence = match (
+        ids("FS_SHADOW_KNOWN"),
+        ids("FS_SHADOW_ALLOWED"),
+        ids("FS_SHADOW_EXCEPTIONS"),
+    ) {
+        (Some(known), Some(allowed), Some(exceptions)) => Some(LicencePolicy::new(
+            known.iter().map(String::as_str),
+            allowed.iter().map(String::as_str),
+            exceptions.iter().map(String::as_str),
+        )),
+        _ => None,
     };
     let mut lines = Vec::new();
     for repo in fs::read_to_string(list)
@@ -75,6 +105,9 @@ fn the_source_rules_over_many_checkouts_are_written_as_a_report() {
             found.extend(decide(&ModuleDoc, &file));
             found.extend(decide(&PatternLine, &file));
             found.extend(decide(&NoLogicInLib, &file));
+            if let Some(rule) = &licence {
+                found.extend(decide(rule, &file));
+            }
             for finding in found {
                 let mut line = String::new();
                 let _ = write!(

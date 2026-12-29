@@ -1,0 +1,15 @@
+# The starting list of the release policy (the data crate fs-licenses-data of fs-module-licenses carries the same list as RELEASE_POLICY).
+MIT
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+ISC
+Zlib
+0BSD
+Unlicense
+CC0-1.0
+BSL-1.0
+Unicode-3.0
+Unicode-DFS-2016
+MPL-2.0
+OFL-1.1
