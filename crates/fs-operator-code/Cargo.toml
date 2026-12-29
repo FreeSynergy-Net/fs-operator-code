@@ -1,0 +1,18 @@
+[package]
+name = "fs-operator-code"
+description = "FreeSynergy: the checks over source code (the operator kind Check): the rules of the coding rules checker as pure operators, a source file in, a list of findings out"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+keywords = ["lint", "check", "operator", "rules"]
+categories = ["development-tools"]
+
+[dependencies]
+# The operator base trait and the kind Check (code in, findings out).
+fs-core-operators = { version = "0.1.0", registry = "freesynergy" }
+# The finding: place, level, rule.
+fs-object-finding = { version = "0.1.0", registry = "freesynergy" }
