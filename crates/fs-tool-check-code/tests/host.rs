@@ -33,7 +33,11 @@ fn checkout(name: &str) -> PathBuf {
 fn the_walk_reads_sources_and_manifests_and_skips_target_and_git() {
     let root = checkout("host-walk");
     let read = read_checkout(&root, false).expect("a checkout");
-    let paths: Vec<&str> = read.files.iter().map(|f| f.path()).collect();
+    let paths: Vec<&str> = read
+        .files
+        .iter()
+        .map(fs_operator_code::SourceFile::path)
+        .collect();
     assert_eq!(paths, ["Cargo.toml", "src/lib.rs", "src/ok.rs"]);
     let all = read_checkout(&root, true).expect("a program checkout");
     assert_eq!(all.files.len(), 4);

@@ -36,7 +36,7 @@ fn settings(args: &[String]) -> Result<(PathBuf, Settings), String> {
                 settings.german_words = Some(read_ids(&read(next("a word file")?)?));
             }
             other if root.is_none() && !other.starts_with("--") => {
-                root = Some(PathBuf::from(other))
+                root = Some(PathBuf::from(other));
             }
             other => return Err(format!("unknown argument {other}")),
         }
