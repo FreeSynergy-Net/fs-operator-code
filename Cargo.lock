@@ -129,6 +129,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-tool-check-code"
+version = "0.1.0"
+dependencies = [
+ "fs-core-operators",
+ "fs-object-finding",
+ "fs-operator-code",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

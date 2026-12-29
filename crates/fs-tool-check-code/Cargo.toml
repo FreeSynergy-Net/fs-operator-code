@@ -1,0 +1,15 @@
+[package]
+name = "fs-tool-check-code"
+description = "FreeSynergy tool: reads a checkout, runs the code checks of fs-operator-code over its files and prints the findings (host of the checks; no rule of its own)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-operator-code = { version = "0.1.0", path = "../fs-operator-code", registry = "freesynergy" }
+fs-core-operators = { version = "0.1.0", registry = "freesynergy" }
+fs-object-finding = { version = "0.1.0", registry = "freesynergy" }
