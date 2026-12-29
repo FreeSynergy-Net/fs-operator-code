@@ -26,3 +26,4 @@
 24. [ ] 30.12. Blueprint drift check stays out of this repository until the blueprint tool is replaced (GATES.md row 20): decide its owner.
 25. [ ] 30.12. Package-name allowlist of the `apt-packages` input as a rule or one plain step (GATES.md row 21).
 26. [ ] 30.12. Release job: publish the `fs-check-code` binary as an attested asset (`bin-<full sha>` release with SHA-256 list), downloaded and verified by C7's `actions/tool-bin`; shadow job beside the old gates, then one head per rule until the switch head (A2's CI plan).
+27. [ ] 30.12. Read the gates `commands`, `package-line`, `wasm`, `family` and `verifier-mint` in fs-tool-release and map each to a rule or a plain step (GATES.md row 29).

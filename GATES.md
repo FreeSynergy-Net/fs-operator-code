@@ -28,5 +28,10 @@ Source: `check.yml`, `scripts/gates.sh` and the scripts it calls, read at fs-too
 | 22 | release plan probe (actions/plan on release.yml inputs) | release half, follows the kernel paper | release |
 | 23 | security floor (not in check.yml today: the floor list) | rule `security-floor` | have |
 | 24 | German words in names | rule `german-word-in-name` | have |
+| 25 | licence second half: Cargo.lock licences against the `license-policy` record (C10's table: /srv/FreeSynergy/.scratch/c10/GATE-RULE-TABLE-licence-floor-lists-2026-12-30.md) | rule `licence` (= `licence-policy` here) over `fs-licenses-ids` | C10 ports it first |
+| 26 | floor: no dependency below its first good version (`fs-tool-floor-check`, data/security-floor.toml) | rule `security-floor`, floor list as records | have, list = C10 |
+| 27 | tool lists (crate-owners-pinned, crate-sources, crate-yanks, allowed-registries, ...) read by frozen-dependency, owner pin, registry allow | records of fs-module-repositories; rules `frozen-dependency`, `owner-pin`, `registry-allow` | C10 (one reader wave) |
+| 28 | allow-list input steps of check.yml (test-env lines, package names) | input checks of the workflow, not rules over the checkout: rule `allowed-words` or removed with the step | decide with row 21 |
+| 29 | commands, package-line, wasm, family, verifier-mint (named by C10, not read by me yet) | not mapped | to read first: card 27 |
 
 Coverage: the caller needs the COVERAGE rule (CHECKLIST 8): every covered file has at least one rule with an opinion, and a rule that was left out is a failure. Without it a green run can mean "nothing looked".
