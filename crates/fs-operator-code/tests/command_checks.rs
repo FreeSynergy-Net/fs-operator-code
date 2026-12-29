@@ -22,7 +22,7 @@ fn run<C: Check<Finding, Input = CommandReport>>(
             .collect()),
         Outcome::No(why) => Err(why.code),
         Outcome::Nothing => Err("nothing".to_owned()),
-        other => Err(format!("{other:?}")),
+        Outcome::NotYet(_) => Err("not-yet".to_owned()),
     }
 }
 

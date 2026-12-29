@@ -3,6 +3,8 @@
 //! Pattern: Value object – plain data with one text form (`path:line:column level rule key`) and one yes-or-no: a gate may pass only a
 //! report with no error finding, no refusal and no rule that was asked for and did not run.
 
+use std::fmt::Write as _;
+
 use fs_object_finding::{Finding, Level};
 
 /// One line of the report: a finding, or a refusal of a rule.
@@ -41,27 +43,22 @@ impl Report {
     pub fn text(&self) -> String {
         let mut out = String::new();
         for line in &self.lines {
-            match line {
-                Line::Found(f) => out.push_str(&format!(
-                    "{} {} {} {}\n",
-                    f.place,
-                    f.level.word(),
-                    f.rule,
-                    f.text
-                )),
-                Line::Refused(rule, path, code) => {
-                    out.push_str(&format!("{path} refused {rule} {code}\n"));
+            let _ = match line {
+                Line::Found(f) => {
+                    writeln!(out, "{} {} {} {}", f.place, f.level.word(), f.rule, f.text)
                 }
-            }
+                Line::Refused(rule, path, code) => writeln!(out, "{path} refused {rule} {code}"),
+            };
         }
         for rule in &self.not_run {
-            out.push_str(&format!("NOT RUN {rule} (its data was not given)\n"));
+            let _ = writeln!(out, "NOT RUN {rule} (its data was not given)");
         }
         if self.left_out > 0 {
-            out.push_str(&format!(
-                "left out {} files (too large or not text)\n",
+            let _ = writeln!(
+                out,
+                "left out {} files (too large or not text)",
                 self.left_out
-            ));
+            );
         }
         out
     }
