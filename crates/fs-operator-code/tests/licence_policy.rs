@@ -136,8 +136,19 @@ fn both_sections_of_a_manifest_are_judged_and_an_unknown_exception_is_a_finding(
         keys(&package("license = \"MIT WITH Classpath-exception-2.0\"")),
         Some(vec![])
     );
+    // a name the strict reader does not know is a bad expression
     assert_eq!(
         keys(&package("license = \"MIT WITH Made-up-exception\"")),
-        Some(vec!["exception-unknown".to_owned()])
+        Some(vec!["expression-bad".to_owned()])
     );
+    // an exception the reader knows but the data list does not hold is unknown
+    let without = LicencePolicy::new(["MIT"], ["MIT"], []);
+    let manifest = package("license = \"MIT WITH Classpath-exception-2.0\"");
+    match without.decide(&SourceFile::new("Cargo.toml", &manifest)) {
+        Outcome::Yes(list) => {
+            let texts: Vec<String> = list.into_iter().map(|f| f.text).collect();
+            assert_eq!(texts, ["exception-unknown"]);
+        }
+        other => panic!("a list: {:?}", other.forget()),
+    }
 }
