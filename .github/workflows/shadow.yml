@@ -1,0 +1,43 @@
+# The shadow run of the checks of this repository over the checkouts of many repositories, beside the old tool, by hand only. It gates
+# nothing: it writes two reports (the new rules and scripts/check_rust_rules.py of fs-tool-release) as an artifact to be compared.
+name: shadow
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: 1.99.1
+      - name: Clone the repositories of the list (public, shallow)
+        run: |
+          mkdir -p "$RUNNER_TEMP/repos"
+          while read -r name; do
+            git clone --depth 1 --quiet "https://github.com/FreeSynergy-Net/$name.git" "$RUNNER_TEMP/repos/$name" || echo "skipped: $name"
+          done < crates/fs-operator-code/tests/data/shadow-repos.txt
+          ls -d "$RUNNER_TEMP"/repos/*/ | sed 's|/$||' > "$RUNNER_TEMP/repos.txt"
+          wc -l "$RUNNER_TEMP/repos.txt"
+      - name: The new rules (the ignored row writes the report)
+        env:
+          FS_SHADOW_REPOS: ${{ runner.temp }}/repos.txt
+          FS_SHADOW_REPORT: ${{ runner.temp }}/shadow-new.tsv
+        run: cargo test -p fs-operator-code --config .fs/ci-patch.toml --test shadow_run -- --ignored --nocapture
+      - name: The old tool over the same checkouts
+        run: |
+          git clone --depth 1 --quiet https://github.com/FreeSynergy-Net/fs-tool-release.git "$RUNNER_TEMP/tool"
+          python3 "$RUNNER_TEMP/tool/scripts/check_rust_rules.py" $(cat "$RUNNER_TEMP/repos.txt") > "$RUNNER_TEMP/shadow-old.txt" || true
+          wc -l "$RUNNER_TEMP/shadow-old.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shadow-reports
+          path: |
+            ${{ runner.temp }}/shadow-new.tsv
+            ${{ runner.temp }}/shadow-old.txt
+            ${{ runner.temp }}/repos.txt
