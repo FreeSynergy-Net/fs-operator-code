@@ -11,6 +11,8 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+#[macro_use]
+mod check_rule;
 mod file_length;
 mod finding;
 mod lib_logic;
@@ -23,31 +25,3 @@ pub use lib_logic::NoLogicInLib;
 pub use module_doc::ModuleDoc;
 pub use pattern_line::PatternLine;
 pub use source::SourceFile;
-
-/// One rule as a plain description of what it checks: the registry key and what a file needs to be read by it.
-macro_rules! check_rule {
-    ($rule:ident, $name:literal, $apply:path) => {
-        impl fs_core_operators::Operator for $rule {
-            type Input = crate::SourceFile;
-            type Yes = Vec<fs_object_finding::Finding>;
-
-            fn name(&self) -> &str {
-                $name
-            }
-
-            fn version(&self) -> u32 {
-                1
-            }
-
-            fn decide(&self, input: &crate::SourceFile) -> fs_core_operators::Outcome<Self::Yes> {
-                match $apply(input) {
-                    Some(list) => fs_core_operators::Outcome::Yes(list),
-                    None => fs_core_operators::Outcome::Nothing,
-                }
-            }
-        }
-
-        impl fs_core_operators::Check<fs_object_finding::Finding> for $rule {}
-    };
-}
-pub(crate) use check_rule;

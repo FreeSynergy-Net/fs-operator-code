@@ -4,8 +4,8 @@
 
 use fs_object_finding::{Finding, Level};
 
+use crate::SourceFile;
 use crate::finding::at_line;
-use crate::{SourceFile, check_rule};
 
 /// The rule `module-doc`.
 #[derive(Clone, Copy, Debug, Default)]

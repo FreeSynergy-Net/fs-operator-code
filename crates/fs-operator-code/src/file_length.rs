@@ -4,8 +4,8 @@
 
 use fs_object_finding::{Finding, Level};
 
+use crate::SourceFile;
 use crate::finding::at_line;
-use crate::{SourceFile, check_rule};
 
 /// The most lines a file may have; one more is an error.
 pub const FILE_HARD_LIMIT: usize = 300;

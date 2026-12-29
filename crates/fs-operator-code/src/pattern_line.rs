@@ -6,8 +6,8 @@
 
 use fs_object_finding::{Finding, Level};
 
+use crate::SourceFile;
 use crate::finding::at_line;
-use crate::{SourceFile, check_rule};
 
 /// How many lines at the top are read for the module doc.
 const HEAD_LINES: usize = 30;

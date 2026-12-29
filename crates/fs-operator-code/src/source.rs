@@ -40,7 +40,9 @@ impl SourceFile {
     /// True for a Rust source file (`.rs`).
     #[must_use]
     pub fn is_rust(&self) -> bool {
-        self.name().ends_with(".rs")
+        std::path::Path::new(self.name())
+            .extension()
+            .is_some_and(|extension| extension == "rs")
     }
 
     /// True for a generated file (a `generated/` folder or `*_capnp.rs`), which the rules leave alone.
