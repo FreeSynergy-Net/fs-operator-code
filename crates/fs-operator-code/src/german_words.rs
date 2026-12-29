@@ -44,7 +44,7 @@ impl Operator for GermanWords {
     type Input = SourceFile;
     type Yes = Vec<Finding>;
 
-    fn name(&self) -> &str {
+    fn name(&self) -> &'static str {
         "german-word-in-name"
     }
 
