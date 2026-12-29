@@ -14,3 +14,15 @@
 12. [ ] 30.12. `security-floor`: a `[patch]` entry that carries a version is not judged; a crate name is compared in one normal form (`-` and `_` alike, as cargo does).
 13. [ ] 30.12. Before a land head: the job `.github/workflows/shadow.yml` and `tests/shadow_run.rs` leave (they name session branches and run with the CI patch); the shadow run moves to the host that serves the proof run.
 14. [ ] 30.12. A `[workspace.package]` with `license.workspace = true` gives no opinion (nothing to inherit from): a finding for a workspace that inherits from nothing.
+15. [ ] 30.12. Rule `commit-identity`: author and committer address of every commit of the range base..HEAD equal the allowed address (the address is data); the host reads the git log; the environment can never loosen it in CI (as `identity-check` does today). GATES.md row 1.
+16. [ ] 30.12. Data mode: a repository with scaffold.toml and no root Cargo.toml and any Rust file, Cargo.lock or Cargo.toml anywhere is a finding (GATES.md row 2).
+17. [ ] 30.12. Rules `blinc-lock` and `blinc-patch` (the Blinc part of `check_rust_rules.py`: lock, bypass, `[patch]`, cargo config), shadow-proven against the script (GATES.md row 10).
+18. [ ] 30.12. Rule `lock-sources`: every shared library in exactly one source per Cargo.lock; the list and the strict switch are data (GATES.md row 11).
+19. [ ] 30.12. Rule `workflow-files`: every `.github/workflows/*.yml` parses; the schema of `workflows/` is data (GATES.md row 12).
+20. [ ] 30.12. Rule `guarded-doors`: guarded doors (settings writes, run seats) only where the allow list says; list and exceptions are data of the tool, never of the repository under test (GATES.md row 14).
+21. [ ] 30.12. Step `bin-build`: every binary crate builds with default features; rows = data (`data/platforms.toml`); it runs cargo, so it is a caller step with a small table reader, not a rule (GATES.md row 15).
+22. [ ] 30.12. Tree guard: the caller compares `git status --porcelain` before and after its steps (GATES.md row 16).
+23. [ ] 30.12. Tool crate `fs-neutral-check` as Check operators (GATES.md row 19): large port, start in a fresh context, one head per rule.
+24. [ ] 30.12. Blueprint drift check stays out of this repository until the blueprint tool is replaced (GATES.md row 20): decide its owner.
+25. [ ] 30.12. Package-name allowlist of the `apt-packages` input as a rule or one plain step (GATES.md row 21).
+26. [ ] 30.12. Release job: publish the `fs-check-code` binary as an attested asset (`bin-<full sha>` release with SHA-256 list), downloaded and verified by C7's `actions/tool-bin`; shadow job beside the old gates, then one head per rule until the switch head (A2's CI plan).
