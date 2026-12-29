@@ -15,17 +15,22 @@ use crate::finding::at_line;
 use crate::floor_data::FloorRow;
 
 /// The rule `security-floor`, over the rows it was given.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct SecurityFloor {
     rows: Vec<FloorRow>,
 }
 
 impl SecurityFloor {
-    /// The rule over `rows` (see [`crate::parse_floor`]).
+    /// The rule over `rows`, which come from [`crate::parse_floor`] (there is no default: a rule with no data is no rule, and an empty floor is clean only as the parse of the real file).
     #[must_use]
     pub const fn new(rows: Vec<FloorRow>) -> Self {
         Self { rows }
     }
+}
+
+/// A crate name in one normal form: cargo treats `-` and `_` alike.
+fn normal(name: &str) -> String {
+    name.replace('_', "-")
 }
 
 /// The lowest version a requirement admits: the highest of the lower bounds of its comparators (`<` and `<=` give none, so 0.0.0).
@@ -73,7 +78,7 @@ fn lock_count(table: &Table, rows: &[FloorRow]) -> Option<usize> {
         ) else {
             continue;
         };
-        for row in rows.iter().filter(|r| r.krate == name) {
+        for row in rows.iter().filter(|r| normal(&r.krate) == normal(name)) {
             if Version::parse(version).ok()? < row.first_good {
                 count += 1;
             }
@@ -125,7 +130,7 @@ fn manifest_count(table: &Table, rows: &[FloorRow]) -> Option<usize> {
             let Some(requirement) = requirement else {
                 continue;
             };
-            for row in rows.iter().filter(|r| r.krate == name) {
+            for row in rows.iter().filter(|r| normal(&r.krate) == normal(name)) {
                 if lowest(&VersionReq::parse(requirement).ok()?) < row.first_good {
                     count += 1;
                 }

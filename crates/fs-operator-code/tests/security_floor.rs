@@ -63,6 +63,11 @@ fn a_manifest_is_judged_by_the_lowest_version_its_requirement_admits() {
     );
     let tables = "[dev-dependencies]\nfs-core-x = \"0.1\"\n[target.'cfg(unix)'.build-dependencies]\nfs-core-x = \"0.2\"\n[workspace.dependencies]\nfs-core-x = \"0.3\"\n";
     assert_eq!(count("Cargo.toml", tables), 3);
+    // cargo treats - and _ alike
+    assert_eq!(
+        count("Cargo.toml", "[dependencies]\nfs_core_x = \"0.2\"\n"),
+        1
+    );
     let renamed = "[dependencies]\nalias = { package = \"fs-core-x\", version = \"0.5\" }\n";
     assert_eq!(count("Cargo.toml", renamed), 1);
 }
