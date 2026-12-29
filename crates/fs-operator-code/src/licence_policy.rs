@@ -67,18 +67,9 @@ fn declared(manifest: &Table) -> Vec<Declared<'_>> {
     for section in [package, workspace].into_iter().flatten() {
         match section.get("license") {
             Some(Value::String(expression)) => all.push(Declared::Expression(expression)),
+            // an inheriting section says nothing of its own: `[workspace.package]` of the same file is judged by its own section
             Some(Value::Table(inherit))
-                if inherit.get("workspace") == Some(&Value::Boolean(true)) =>
-            {
-                // the expression of `[workspace.package]` is judged once, by its own section
-                if workspace
-                    .and_then(|w| w.get("license"))
-                    .and_then(Value::as_str)
-                    .is_none()
-                {
-                    continue;
-                }
-            }
+                if inherit.get("workspace") == Some(&Value::Boolean(true)) => {}
             _ if section.contains_key("license-file") => all.push(Declared::FileOnly),
             _ => all.push(Declared::Nothing),
         }
