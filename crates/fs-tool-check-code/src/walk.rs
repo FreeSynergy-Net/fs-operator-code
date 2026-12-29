@@ -41,7 +41,10 @@ fn walk(root: &Path, folder: &Path, all: bool, out: &mut Checkout) -> io::Result
             continue;
         }
         let name = entry.file_name().to_string_lossy().into_owned();
-        let wanted = all || name.ends_with(".rs") || name == "Cargo.toml" || name == "Cargo.lock";
+        let is_rust = path
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("rs"));
+        let wanted = all || is_rust || name == "Cargo.toml" || name == "Cargo.lock";
         if !wanted {
             continue;
         }
