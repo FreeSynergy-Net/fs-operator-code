@@ -18,6 +18,10 @@ macro_rules! check_rule {
             }
 
             fn decide(&self, input: &crate::SourceFile) -> fs_core_operators::Outcome<Self::Yes> {
+                // a path that cannot name a place: the rule cannot say where a finding is, so the file cannot be checked (a No, never a made-up place)
+                if !input.has_valid_path() {
+                    return fs_core_operators::Outcome::no($name, "path-bad");
+                }
                 match $apply(input) {
                     Some(list) => fs_core_operators::Outcome::Yes(list),
                     None => fs_core_operators::Outcome::Nothing,

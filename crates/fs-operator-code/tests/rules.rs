@@ -129,9 +129,55 @@ fn no_logic_in_lib_finds_every_function_with_a_body_in_lib_and_mod() {
             "src/mod.rs:5:1 error no-logic-in-lib logic-in-lib".to_owned(),
         ])
     );
+    // the other spellings of a function with a body
+    for line in [
+        "pub(crate) fn a() {",
+        "pub(super) fn a() {",
+        "pub(in crate::x) fn a() {",
+        "const fn a() {",
+        "pub const fn a() -> u8 {",
+        "unsafe fn a() {",
+        "pub unsafe fn a() {",
+        "extern \"C\" fn a() {",
+        "pub extern \"C\" fn a() {",
+        "pub const unsafe fn a() {",
+        "async fn a() {",
+    ] {
+        let text = format!("//! Doc.\n{line}\n");
+        assert_eq!(
+            run(&rule, "src/lib.rs", &text).map(|l| l.len()),
+            Ok(1),
+            "{line}"
+        );
+    }
     // a declaration without a body on its line is no logic here (a trait method, a signature)
     assert_eq!(run(&rule, "src/lib.rs", "//! Doc.\nfn b();\n"), Ok(vec![]));
     assert_eq!(run(&rule, "src/a.rs", logic), Err(Unchecked::NoOpinion));
+}
+
+#[test]
+fn a_path_that_cannot_be_a_place_makes_the_file_unchecked_never_a_made_up_place() {
+    for path in [
+        "/abs/src/a.rs",
+        "src/../a.rs",
+        "src\\a.rs",
+        "src/a:b.rs",
+        "",
+    ] {
+        let file = SourceFile::new(path, "fn a() {}\n");
+        assert!(!file.has_valid_path(), "{path:?}");
+        for refused in [
+            ModuleDoc.decide(&file),
+            FileLength.decide(&file),
+            PatternLine.decide(&file),
+            NoLogicInLib.decide(&file),
+        ] {
+            assert!(
+                matches!(refused, Outcome::No(ref r) if r.code == "path-bad"),
+                "{path:?}"
+            );
+        }
+    }
 }
 
 #[test]

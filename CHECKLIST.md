@@ -5,3 +5,6 @@
 3. [ ] 30.12. A rule set is a profile object (a list of rule names); a Guard uses checks only through `fs-operator-guard`.
 4. [ ] 30.12. The message keys of the findings (`file-too-long`, `module-doc-missing`, ...) become text objects of the translations.
 5. [ ] 30.12. Pin `fs-core-operators` and `fs-object-finding` by the index when they are released (today by sha in `.fs/ci-patch.toml`).
+6. [ ] 30.12. `code-in-program`: the input is path and text; the tool also refuses a binary by its magic bytes and a file with the execute bit. A byte input and a file-mode input are the next step of the input type. A prose file whose first line starts with `use ` counts as Rust (the tool's rule too): decide with the owner of the rule.
+7. [ ] 30.12. The caller picks the repositories that are programs (the bare name rule `is_bare_program_name`, with the prefix and name lists as data): a rule of the repository name is its own check.
+8. [ ] 30.12. The gate that uses these rules (A1 K1 on row 13918): a rule answers "no opinion" on a file it does not read (a `.toml`), so a gate must not fail every non-Rust file; it needs a COVERAGE rule: each covered file has at least one rule with an opinion. Write it where the gate is built.

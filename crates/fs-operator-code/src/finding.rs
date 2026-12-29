@@ -10,13 +10,13 @@ use crate::SourceFile;
 /// A finding of `rule` at `line` (column 1) of `file`.
 ///
 /// # Panics
-/// Never for a rule name and a path that the tests of the rule use: a path the host sends must be a relative path (`Place::new`), a rule
-/// name is a constant. A bad path gives the finding place `invalid-path:1:1` instead of a panic.
+/// Never for the files a rule gets: the operator refuses a file whose path is no place (`SourceFile::has_valid_path`) before the rule runs, and
+/// a rule name is a constant of the rule (its test builds every finding).
 pub fn at_line(file: &SourceFile, line: usize, level: Level, rule: &str, text: &str) -> Finding {
     let line = u32::try_from(line).unwrap_or(u32::MAX).max(1);
     let start = Position::new(line, 1).expect("a line from 1 and column 1");
     let place = Place::new(file.path(), start, None)
-        .unwrap_or_else(|_| Place::new("invalid-path", start, None).expect("a fixed path"));
+        .expect("the operator refuses a path that is no place before the rule runs");
     Finding {
         place,
         level,

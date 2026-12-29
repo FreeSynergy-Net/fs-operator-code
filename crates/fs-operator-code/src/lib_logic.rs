@@ -1,7 +1,8 @@
 //! The rule `no-logic-in-lib`: `lib.rs` and `mod.rs` hold no function with a body (only modules and re-exports).
 //!
 //! Pattern: Check (pure rule over a source file); any other file has no opinion. A line counts when it starts (after spaces) with
-//! `fn`, `pub fn`, `async fn` or `pub async fn`, a name, and has a `{` on the same line.
+//! an optional visibility (`pub`, `pub(crate)`, `pub(super)`), the qualifiers `const`, `async`, `unsafe`, `extern "C"` in any order, `fn`, a name,
+//! and has a `{` on the same line.
 
 use fs_object_finding::{Finding, Level};
 
@@ -12,11 +13,37 @@ use crate::finding::at_line;
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NoLogicInLib;
 
-/// Whether `line` declares a function with a body on this line.
+/// Whether `line` declares a function with a body on this line: an optional visibility (`pub`, `pub(crate)`, `pub(super)`, `pub(in ...)`),
+/// any of the qualifiers `const`, `async`, `unsafe`, `extern` (with an optional ABI text), then `fn`, a name and a `{` on the same line.
 fn declares_function(line: &str) -> bool {
-    let rest = line.trim_start();
-    let rest = rest.strip_prefix("pub ").map_or(rest, str::trim_start);
-    let rest = rest.strip_prefix("async ").map_or(rest, str::trim_start);
+    let mut rest = line.trim_start();
+    if let Some(after) = rest.strip_prefix("pub") {
+        if let Some(inner) = after.strip_prefix('(') {
+            let Some((_, tail)) = inner.split_once(')') else {
+                return false;
+            };
+            rest = tail.trim_start();
+        } else if after.starts_with(char::is_whitespace) {
+            rest = after.trim_start();
+        }
+    }
+    loop {
+        let before = rest;
+        for qualifier in ["const ", "async ", "unsafe ", "extern "] {
+            if let Some(after) = rest.strip_prefix(qualifier) {
+                rest = after.trim_start();
+                if qualifier == "extern " && rest.starts_with('"') {
+                    rest = rest[1..]
+                        .split_once('"')
+                        .map_or("", |(_, tail)| tail)
+                        .trim_start();
+                }
+            }
+        }
+        if rest == before {
+            break;
+        }
+    }
     let Some(rest) = rest.strip_prefix("fn ") else {
         return false;
     };

@@ -31,6 +31,15 @@ impl SourceFile {
         &self.text
     }
 
+    /// True when the path can be the place of a finding (a relative path, no `..`, no `:`, no backslash, no control character, at most
+    /// `PATH_MAX` bytes). A rule refuses a file whose path is not (it cannot say where a finding is).
+    #[must_use]
+    pub fn has_valid_path(&self) -> bool {
+        fs_object_finding::Position::new(1, 1)
+            .and_then(|start| fs_object_finding::Place::new(&self.path, start, None))
+            .is_ok()
+    }
+
     /// The last part of the path.
     #[must_use]
     pub fn name(&self) -> &str {
