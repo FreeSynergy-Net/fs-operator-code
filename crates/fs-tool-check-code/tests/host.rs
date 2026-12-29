@@ -73,3 +73,35 @@ fn a_licence_that_is_not_allowed_is_a_finding_when_the_lists_are_given() {
     );
     assert!(!text.contains("NOT RUN licence-policy"), "{text}");
 }
+
+#[test]
+fn a_file_left_out_makes_the_report_not_clean() {
+    let root = checkout("host-left-out");
+    // a Rust source over the bound would pass every rule unread
+    fs::write(
+        root.join("src/big.rs"),
+        "x".repeat(usize::try_from(fs_tool_check_code::MAX_FILE_BYTES).expect("a size") + 1),
+    )
+    .expect("a big file");
+    let read = read_checkout(&root, false).expect("a checkout");
+    assert_eq!(read.left_out, 1);
+    let ok_only = vec![fs_operator_code::SourceFile::new(
+        "src/ok.rs",
+        "//! Pattern: x.\nfn a() {}\n",
+    )];
+    let settings = Settings {
+        licences: Some(Licences {
+            known: vec![],
+            allowed: vec![],
+            exceptions: vec![],
+        }),
+        floor: Some(vec![]),
+        german_words: Some(vec![]),
+        ..Settings::default()
+    };
+    // everything else clean, so only the left-out file decides
+    assert!(check_files(&ok_only, &settings, 0).is_clean());
+    let report = check_files(&ok_only, &settings, read.left_out);
+    assert!(!report.is_clean());
+    assert!(report.text().contains("left out 1 files"));
+}

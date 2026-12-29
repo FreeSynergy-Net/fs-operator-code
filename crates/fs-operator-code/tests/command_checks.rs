@@ -51,6 +51,22 @@ fn a_failed_format_run_without_a_block_and_a_path_outside_the_checkout_are_refus
     );
 }
 
+#[test]
+fn a_path_with_a_parent_segment_is_never_a_place_of_the_checkout() {
+    for bad in [
+        "../x.rs",
+        "/work/repo/../../etc/x.rs",
+        "a/../../b.rs",
+        "src/../x.rs",
+    ] {
+        assert_eq!(
+            run(&FormatDiff, false, &format!("Diff in {bad}:1:\n"), ""),
+            Err("path-outside".to_owned()),
+            "{bad}"
+        );
+    }
+}
+
 fn message(level: &str, code: Option<&str>, file: &str, line: u32, primary: bool) -> String {
     let code = code.map_or("null".to_owned(), |c| format!("{{\"code\":\"{c}\"}}"));
     format!(

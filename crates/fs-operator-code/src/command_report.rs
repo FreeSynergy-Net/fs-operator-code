@@ -44,11 +44,15 @@ impl CommandReport {
     }
 
     /// The path `raw` of the output as a path inside the checkout (with `/`): a path below the root loses the root, a path that is
-    /// already relative stays, an absolute path outside the root is `None` (it names no place of the checkout).
+    /// already relative stays, an absolute path outside the root and any path with a `..` segment is `None` (it names no place of the checkout).
     #[must_use]
     pub fn inside(&self, raw: &str) -> Option<String> {
         let path = raw.replace('\\', "/");
         let path = path.strip_prefix("./").unwrap_or(&path);
+        // a `..` anywhere leaves the checkout (or hides where a path goes): never a place
+        if path.split('/').any(|part| part == "..") {
+            return None;
+        }
         if let Some(rest) = path.strip_prefix(&format!("{}/", self.root)) {
             return Some(rest.to_owned());
         }

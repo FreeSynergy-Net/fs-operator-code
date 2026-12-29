@@ -28,10 +28,12 @@ pub struct Report {
 }
 
 impl Report {
-    /// True when nothing stops a gate: no error finding, no refusal, and every rule ran.
+    /// True when nothing stops a gate: no error finding, no refusal, every rule ran and no file was left out unjudged.
     #[must_use]
     pub fn is_clean(&self) -> bool {
+        // a file the walk left out was not judged: the report is not clean while any is left out
         self.not_run.is_empty()
+            && self.left_out == 0
             && self.lines.iter().all(|line| match line {
                 Line::Found(finding) => finding.level != Level::Error,
                 Line::Refused(..) => false,
