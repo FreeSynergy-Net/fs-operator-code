@@ -105,3 +105,10 @@ fn a_floor_file_is_read_strictly() {
         assert!(parse_floor(&text).is_err(), "{why}");
     }
 }
+
+#[test]
+fn a_floor_file_with_the_same_crate_in_two_spellings_is_refused() {
+    let file = "changed_by = \"x\"\n[[floor]]\ncrate = \"fs-a-b\"\nfirst_good = \"1.0.0\"\nreason = \"r\"\nadvisory = \"a\"\n[[floor]]\ncrate = \"fs-a_b\"\nfirst_good = \"1.0.1\"\nreason = \"r\"\nadvisory = \"a\"\n";
+    let problem = fs_operator_code::parse_floor(file).expect_err("two spellings of one crate");
+    assert!(problem.contains("more than one floor row"), "{problem}");
+}

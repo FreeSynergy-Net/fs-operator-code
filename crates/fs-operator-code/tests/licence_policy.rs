@@ -9,6 +9,7 @@ fn rule() -> LicencePolicy {
     LicencePolicy::new(
         ["MIT", "Apache-2.0", "GPL-3.0-only", "BSD-3-Clause"],
         ["MIT", "Apache-2.0"],
+        ["Classpath-exception-2.0"],
     )
 }
 
@@ -122,4 +123,21 @@ fn the_cross_test_names_what_differs_between_the_data_and_the_spdx_crate() {
         vec!["Not-A-Licence-1.0".to_owned()]
     );
     assert!(!difference.is_equal());
+}
+
+#[test]
+fn both_sections_of_a_manifest_are_judged_and_an_unknown_exception_is_a_finding() {
+    let both = "[package]\nname = \"fs-x\"\nversion = \"0.1.0\"\nlicense = \"MIT\"\n[workspace.package]\nlicense = \"GPL-3.0-only\"\n";
+    assert_eq!(keys(both), Some(vec!["licence-not-allowed".to_owned()]));
+    // a member that inherits is judged once, through the workspace section
+    let inherits = "[package]\nname = \"fs-x\"\nversion = \"0.1.0\"\nlicense.workspace = true\n[workspace.package]\nlicense = \"GPL-3.0-only\"\n";
+    assert_eq!(keys(inherits), Some(vec!["licence-not-allowed".to_owned()]));
+    assert_eq!(
+        keys(&package("license = \"MIT WITH Classpath-exception-2.0\"")),
+        Some(vec![])
+    );
+    assert_eq!(
+        keys(&package("license = \"MIT WITH Made-up-exception\"")),
+        Some(vec!["exception-unknown".to_owned()])
+    );
 }

@@ -88,7 +88,11 @@ pub fn parse_floor(source: &str) -> Result<Vec<FloorRow>, String> {
             return Err(format!("floor row {}: not a table", index + 1));
         };
         let parsed = row(table, index + 1)?;
-        if rows.iter().any(|r| r.krate == parsed.krate) {
+        // one row per crate in the one normal form cargo uses (`-` and `_` alike)
+        if rows
+            .iter()
+            .any(|r| r.krate.replace('_', "-") == parsed.krate.replace('_', "-"))
+        {
             return Err(format!(
                 "the crate `{}` has more than one floor row (one row per crate)",
                 parsed.krate
