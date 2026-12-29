@@ -1,8 +1,10 @@
-# The shadow run of the checks of this repository over the checkouts of many repositories, beside the old tool, by hand only. It gates
+# The shadow run of the checks of this repository over the checkouts of many repositories, beside the old tool. It starts only on a push of
+# the branch `unreviewed/c15-shadow` (a workflow that is not on the default branch cannot be started by hand). It gates
 # nothing: it writes two reports (the new rules and scripts/check_rust_rules.py of fs-tool-release) as an artifact to be compared.
 name: shadow
 on:
-  workflow_dispatch:
+  push:
+    branches: ['unreviewed/c15-shadow']
 
 permissions:
   contents: read
