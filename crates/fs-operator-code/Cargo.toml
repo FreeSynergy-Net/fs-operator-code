@@ -16,3 +16,6 @@ categories = ["development-tools"]
 fs-core-operators = { version = "0.1.0", registry = "freesynergy" }
 # The finding: place, level, rule.
 fs-object-finding = { version = "0.1.0", registry = "freesynergy" }
+# The floor files and the manifests are TOML; the floor compares semver versions.
+toml = "1"
+semver = "1"
