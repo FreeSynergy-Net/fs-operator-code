@@ -114,6 +114,10 @@ fn why(file: &SourceFile) -> Option<&'static str> {
     manifest.then_some("cargo-table")
 }
 
+#[allow(
+    clippy::unnecessary_wraps,
+    reason = "every rule answers with the same shape: Some(list), or None for no opinion; this rule has an opinion on every file"
+)]
 fn apply(file: &SourceFile) -> Option<Vec<Finding>> {
     Some(
         why(file)
