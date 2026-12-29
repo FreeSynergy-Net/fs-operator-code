@@ -107,12 +107,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-object-license-expression"
+version = "0.1.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-object-license-expression?rev=2e367de4a88e8a2df84640a24de4b2478a3184ac#2e367de4a88e8a2df84640a24de4b2478a3184ac"
+dependencies = [
+ "fs-core-objects",
+ "spdx",
+]
+
+[[package]]
 name = "fs-operator-code"
 version = "0.1.0"
 dependencies = [
  "fs-core-operators",
  "fs-object-finding",
+ "fs-object-license-expression",
  "semver",
+ "spdx",
  "toml",
 ]
 
@@ -228,6 +239,21 @@ dependencies = [
  "cfg-if",
  "cpufeatures",
  "digest",
+]
+
+[[package]]
+name = "smallvec"
+version = "1.16.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
+
+[[package]]
+name = "spdx"
+version = "0.13.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "25ee68a0bcb4ca2153e4ddaafe134777134e46913edbb2707e139ab5225959f6"
+dependencies = [
+ "smallvec",
 ]
 
 [[package]]
