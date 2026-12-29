@@ -19,6 +19,8 @@ fs-object-finding = { version = "0.1.0", registry = "freesynergy" }
 # The floor files and the manifests are TOML; the floor compares semver versions.
 toml = "1"
 semver = "1"
+# The clippy messages of a build run are JSON lines.
+serde_json = "1"
 # The SPDX license expression as a value (strict reading by the foreign spdx crate, unchanged) and the list of ids the crate carries.
 fs-object-license-expression = { version = "0.1.0", registry = "freesynergy" }
 spdx = { version = "0.13", default-features = false }

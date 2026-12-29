@@ -4,7 +4,7 @@
 //! `src/`) answers "no opinion" (`Outcome::Nothing`), which is NOT a clean file and never passes a gate. A finding is data: an empty list is a
 //! clean file.
 //!
-//! The rules (the names are registry keys): `file-length`, `module-doc`, `pattern-line`, `no-logic-in-lib`, `code-in-program`, `german-word-in-name` (over a word list handed in as data), `security-floor` (over the floor rows handed in as data), `licence-policy` (over the known and the allowed licence ids handed in as data).
+//! The rules (the names are registry keys): `file-length`, `module-doc`, `pattern-line`, `no-logic-in-lib`, `code-in-program`, `german-word-in-name` (over a word list handed in as data), `security-floor` (over the floor rows handed in as data), `licence-policy` (over the known and the allowed licence ids handed in as data). The checks over the output of a build tool run (input `CommandReport`: the host runs the command and hands over the text): `format-diff` (`cargo fmt --check`), `clippy-lints` (`cargo clippy --message-format=json`), `test-failures` (`cargo test` or `cargo nextest run`).
 //!
 //! The crate depends on `fs-core-operators` and `fs-object-finding` among the FreeSynergy crates.
 
@@ -13,9 +13,14 @@
 
 #[macro_use]
 mod check_rule;
+#[macro_use]
+mod command_check;
+mod clippy_lints;
+mod command_report;
 mod file_length;
 mod finding;
 mod floor_data;
+mod format_diff;
 mod german_words;
 mod lib_logic;
 mod licence_policy;
@@ -24,9 +29,13 @@ mod pattern_line;
 mod program_code;
 mod security_floor;
 mod source;
+mod test_failures;
 
+pub use clippy_lints::ClippyLints;
+pub use command_report::CommandReport;
 pub use file_length::{FILE_HARD_LIMIT, FILE_SOFT_LIMIT, FileLength};
 pub use floor_data::{FloorRow, parse_floor};
+pub use format_diff::FormatDiff;
 pub use german_words::GermanWords;
 pub use lib_logic::NoLogicInLib;
 pub use licence_policy::{LicencePolicy, ListDifference, compare_with_spdx_crate};
@@ -35,3 +44,4 @@ pub use pattern_line::PatternLine;
 pub use program_code::CodeInProgram;
 pub use security_floor::SecurityFloor;
 pub use source::SourceFile;
+pub use test_failures::TestFailures;
