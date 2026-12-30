@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object – plain data; every rule whose data is `None` is reported as not run.
 
-use fs_operator_code::FloorRow;
+use fs_operator_code::{CommitList, FloorRow};
 
 /// The settings of one run.
 #[derive(Clone, Debug, Default)]
@@ -15,6 +15,17 @@ pub struct Settings {
     pub floor: Option<Vec<FloorRow>>,
     /// The words of the rule `german-word-in-name`.
     pub german_words: Option<Vec<String>>,
+    /// The allowed address and the commits of the range (rule `commit-identity`).
+    pub identity: Option<Identity>,
+}
+
+/// The data of the rule `commit-identity`.
+#[derive(Clone, Debug)]
+pub struct Identity {
+    /// The one allowed address.
+    pub address: String,
+    /// The commits of the range, read from the history.
+    pub commits: CommitList,
 }
 
 /// The three lists of the licence rule.

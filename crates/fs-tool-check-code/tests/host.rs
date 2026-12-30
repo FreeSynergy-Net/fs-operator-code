@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use fs_tool_check_code::{Licences, Settings, check_files, read_checkout};
+use fs_tool_check_code::{Identity, Licences, Settings, check_files, read_checkout};
 
 fn checkout(name: &str) -> PathBuf {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -101,6 +101,10 @@ fn a_file_left_out_makes_the_report_not_clean() {
         }),
         floor: Some(vec![]),
         german_words: Some(vec![]),
+        identity: Some(Identity {
+            address: "support@freesynergy.net".into(),
+            commits: fs_operator_code::CommitList::parse("").expect("an empty list"),
+        }),
         ..Settings::default()
     };
     // everything else clean, so only the left-out file decides

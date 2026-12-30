@@ -7,14 +7,16 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod git;
 mod ids;
 mod report;
 mod run;
 mod settings;
 mod walk;
 
+pub use git::read_commits;
 pub use ids::read_ids;
 pub use report::{Line, Report};
 pub use run::check_files;
-pub use settings::{Licences, Settings};
+pub use settings::{Identity, Licences, Settings};
 pub use walk::{Checkout, MAX_FILE_BYTES, MAX_FILES, read_checkout};

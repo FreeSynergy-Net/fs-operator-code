@@ -1,4 +1,4 @@
-//! The command `fs-check-code`: `fs-check-code <checkout> [--program] [--licences KNOWN ALLOWED EXCEPTIONS] [--floor FILE] [--german-words FILE]`.
+//! The command `fs-check-code`: `fs-check-code <checkout> [--program] [--licences KNOWN ALLOWED EXCEPTIONS] [--floor FILE] [--german-words FILE] [--identity ADDRESS BASE]`.
 //!
 //! Pattern: Command – reads the arguments and the data files, runs `check_files`, prints the report, ends with 0 only when the report is
 //! clean (no error, no refusal, every rule ran).
@@ -7,7 +7,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use fs_operator_code::parse_floor;
-use fs_tool_check_code::{Licences, Settings, check_files, read_checkout, read_ids};
+use fs_tool_check_code::{
+    Identity, Licences, Settings, check_files, read_checkout, read_commits, read_ids,
+};
 
 fn read(path: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|why| format!("{path}: {why}"))
@@ -16,6 +18,7 @@ fn read(path: &str) -> Result<String, String> {
 fn settings(args: &[String]) -> Result<(PathBuf, Settings), String> {
     let mut settings = Settings::default();
     let mut root = None;
+    let mut identities: Vec<(String, String)> = Vec::new();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
         let mut next = |what: &str| rest.next().ok_or_else(|| format!("{arg} needs {what}"));
@@ -35,13 +38,26 @@ fn settings(args: &[String]) -> Result<(PathBuf, Settings), String> {
             "--german-words" => {
                 settings.german_words = Some(read_ids(&read(next("a word file")?)?));
             }
+            "--identity" => {
+                let address = next("an address")?.clone();
+                let base = next("a base revision")?.clone();
+                identities.push((address, base));
+            }
             other if root.is_none() && !other.starts_with("--") => {
                 root = Some(PathBuf::from(other));
             }
             other => return Err(format!("unknown argument {other}")),
         }
     }
-    Ok((root.ok_or("the checkout folder is missing")?, settings))
+    let root: PathBuf = root.ok_or("the checkout folder is missing")?;
+    if identities.len() > 1 {
+        return Err("--identity is given once".to_owned());
+    }
+    if let Some((address, base)) = identities.pop() {
+        let commits = read_commits(&root, &base)?;
+        settings.identity = Some(Identity { address, commits });
+    }
+    Ok((root, settings))
 }
 
 fn main() -> ExitCode {

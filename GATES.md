@@ -4,7 +4,7 @@ Source: `check.yml`, `scripts/gates.sh` and the scripts it calls, read at fs-too
 
 | # | Old gate (where) | New home | Status |
 |---|---|---|---|
-| 1 | identity: author and committer address of every commit of origin/main..HEAD (`identity-check`) | rule `commit-identity` over a commit list (needs git history, host reads `git log`) | card 15 |
+| 1 | identity: author and committer address of every commit of origin/main..HEAD (`identity-check`) | rule `commit-identity` over a commit list (host reads `git log` through `--identity ADDRESS BASE`) | have, shadow equal on 73 repos |
 | 2 | data mode: a data repo without Cargo.toml must hold no Rust (`daten-modus`) | coverage rule + `code-in-program` | card 16 |
 | 3 | fmt (`cargo fmt --check`) | plain `cargo fmt --check`; the check `format-diff` reads its report | plain, have |
 | 4 | clippy pedantic | plain `cargo clippy ... -D warnings -W clippy::pedantic`; the check `clippy-lints` reads its report | plain, have |

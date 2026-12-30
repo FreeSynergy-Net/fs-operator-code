@@ -14,7 +14,6 @@
 12. [ ] 30.12. `security-floor`: a `[patch]` entry that carries a version is not judged; a crate name is compared in one normal form (`-` and `_` alike, as cargo does).
 13. [ ] 30.12. Before a land head: the job `.github/workflows/shadow.yml` and `tests/shadow_run.rs` leave (they name session branches and run with the CI patch); the shadow run moves to the host that serves the proof run.
 14. [ ] 30.12. A `[workspace.package]` with `license.workspace = true` gives no opinion (nothing to inherit from): a finding for a workspace that inherits from nothing.
-15. [ ] 30.12. Rule `commit-identity`: author and committer address of every commit of the range base..HEAD equal the allowed address (the address is data); the host reads the git log; the environment can never loosen it in CI (as `identity-check` does today). GATES.md row 1.
 16. [ ] 30.12. Data mode: a repository with scaffold.toml and no root Cargo.toml and any Rust file, Cargo.lock or Cargo.toml anywhere is a finding (GATES.md row 2).
 17. [ ] 30.12. Rules `blinc-lock` and `blinc-patch` (the Blinc part of `check_rust_rules.py`: lock, bypass, `[patch]`, cargo config), shadow-proven against the script (GATES.md row 10).
 18. [ ] 30.12. Rule `lock-sources`: every shared library in exactly one source per Cargo.lock; the list and the strict switch are data (GATES.md row 11).

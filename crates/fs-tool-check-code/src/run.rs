@@ -2,11 +2,11 @@
 //!
 //! Pattern: Interpreter-free loop – a rule is an operator; `Yes` gives findings, `No` a refusal, `Nothing` no opinion (skipped).
 
-use fs_core_operators::{Check, Outcome};
+use fs_core_operators::{Check, Operator, Outcome};
 use fs_object_finding::Finding;
 use fs_operator_code::{
-    CodeInProgram, FileLength, GermanWords, LicencePolicy, ModuleDoc, NoLogicInLib, PatternLine,
-    SecurityFloor, SourceFile,
+    CodeInProgram, CommitIdentity, FileLength, GermanWords, LicencePolicy, ModuleDoc, NoLogicInLib,
+    PatternLine, SecurityFloor, SourceFile,
 };
 
 use crate::report::{Line, Report};
@@ -48,6 +48,7 @@ pub fn check_files(files: &[SourceFile], settings: &Settings, left_out: usize) -
         (german.is_some(), "german-word-in-name"),
         (licence.is_some(), "licence-policy"),
         (floor.is_some(), "security-floor"),
+        (settings.identity.is_some(), "commit-identity"),
     ] {
         if !given {
             report.not_run.push(name);
@@ -69,6 +70,20 @@ pub fn check_files(files: &[SourceFile], settings: &Settings, left_out: usize) -
         }
         if let Some(rule) = &floor {
             apply(rule, file, &mut report);
+        }
+    }
+    if let Some(identity) = &settings.identity {
+        match CommitIdentity::new(&identity.address) {
+            Some(rule) => {
+                if let Outcome::Yes(list) = rule.decide(&identity.commits) {
+                    report.lines.extend(list.into_iter().map(Line::Found));
+                }
+            }
+            None => report.lines.push(Line::Refused(
+                "commit-identity".to_owned(),
+                "history".to_owned(),
+                "address-empty".to_owned(),
+            )),
         }
     }
     report
