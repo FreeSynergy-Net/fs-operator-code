@@ -7,7 +7,11 @@ use fs_core_operators::{Operator, Outcome};
 use fs_operator_code::{BinBuild, CommandReport};
 
 fn run(succeeded: bool, stdout: &str, stderr: &str) -> Result<Vec<String>, String> {
-    match BinBuild.decide(&CommandReport::new("/work/repo", succeeded, stdout, stderr)) {
+    run_in("/work/repo", succeeded, stdout, stderr)
+}
+
+fn run_in(root: &str, succeeded: bool, stdout: &str, stderr: &str) -> Result<Vec<String>, String> {
+    match BinBuild.decide(&CommandReport::new(root, succeeded, stdout, stderr)) {
         Outcome::Yes(list) => Ok(list
             .iter()
             .map(|f| format!("{} {} {} {}", f.place, f.level.word(), f.rule, f.text))
@@ -48,4 +52,19 @@ fn clean_failed_silent_and_outside_runs() {
         Err("path-outside".to_owned())
     );
     assert_eq!(BinBuild.name(), "bin-build");
+}
+
+#[test]
+fn a_windows_path_is_read_below_a_windows_root_and_refused_outside_it() {
+    let err = "C:\\work\\repo\\src\\main.rs:4:9: error[E0432]: unresolved import `x`\n";
+    assert_eq!(
+        run_in("C:\\work\\repo", false, "", err),
+        Ok(vec![
+            "src/main.rs:4:9 error bin-build-error E0432".to_owned()
+        ])
+    );
+    assert_eq!(
+        run_in("D:\\other", false, "", err),
+        Err("path-outside".to_owned())
+    );
 }
