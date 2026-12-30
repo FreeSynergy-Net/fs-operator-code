@@ -35,3 +35,4 @@
 27. [ ] 30.12. Re-read check.yml of fs-tool-release main (97e97714 or newer) against GATES.md: the checkout read for rows 1-35 was older.
 35. [ ] 30.12. wasm32 gate as a plain caller step enabled by the list record (GATES.md row 36).
 36. [ ] 30.12. Rule `core-family` (GATES.md row 37), rows = data/core-family.toml as records.
+37. [ ] 30.12. Rule `contract-additions-only` (GATES.md row 40, S order: in this repository, NOT in fs-tool-release): the input is the block contract of the last released tag and of the head (the host reads both through git); only additions are green (an optional slot with a default, a new part, a state off by default); a removed or changed slot, part or state, or a new REQUIRED slot, is a finding; engines ignore unknown optional slots. Shadow it against the history of the grid contract (every commit of the grid block contract between its releases) before it gates.
