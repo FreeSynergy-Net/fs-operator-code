@@ -59,7 +59,9 @@ pub fn check_files(files: &[SourceFile], settings: &Settings, left_out: usize) -
     for file in files {
         apply(&FileLength, file, &mut report);
         apply(&ModuleDoc, file, &mut report);
-        apply(&PatternLine, file, &mut report);
+        if !settings.frozen.covers(file.path()) {
+            apply(&PatternLine, file, &mut report);
+        }
         apply(&NoLogicInLib, file, &mut report);
         if settings.program {
             apply(&CodeInProgram, file, &mut report);

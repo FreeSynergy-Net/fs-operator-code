@@ -7,6 +7,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod frozen;
 mod git;
 mod ids;
 mod report;
@@ -14,6 +15,7 @@ mod run;
 mod settings;
 mod walk;
 
+pub use frozen::read_frozen;
 pub use git::read_commits;
 pub use ids::read_ids;
 pub use report::{Line, Report};

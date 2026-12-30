@@ -8,7 +8,7 @@ use std::process::ExitCode;
 
 use fs_operator_code::{BlincApproval, parse_floor};
 use fs_tool_check_code::{
-    Identity, Licences, Settings, check_files, read_checkout, read_commits, read_ids,
+    Identity, Licences, Settings, check_files, read_checkout, read_commits, read_frozen, read_ids,
 };
 
 fn read(path: &str) -> Result<String, String> {
@@ -56,6 +56,7 @@ fn settings(args: &[String]) -> Result<(PathBuf, Settings), String> {
         }
     }
     let root: PathBuf = root.ok_or("the checkout folder is missing")?;
+    settings.frozen = read_frozen(&root);
     if identities.len() > 1 {
         return Err("--identity is given once".to_owned());
     }
