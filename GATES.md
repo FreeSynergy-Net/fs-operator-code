@@ -46,6 +46,6 @@ Source: `check.yml`, `scripts/gates.sh` and the scripts it calls, read at fs-too
 
 Coverage: the caller needs the COVERAGE rule (CHECKLIST 8): every covered file has at least one rule with an opinion, and a rule that was left out is a failure. Without it a green run can mean "nothing looked".
 
-| 40 | NEW gate (A1, user): contract diff against the last RELEASED contract: only additions are green (an optional slot with a default, a new part, a state off by default); a removed or changed slot, part or state is red. A released block contract is frozen; the grid first. | rule `contract-additions-only` over two versions of a block contract (the released one from the tag, the head one), as a Check in this repository, never in fs-tool-release | card 37 |
+| 40 | NEW gate (A1, user): contract diff against the last RELEASED contract: only additions are green (an optional slot with a default and a state off by default plainly; a new part only with the reference of the advisor row that gives the reason); a removed or changed slot, part or state is red. A released block contract is frozen; the grid first. | rule `contract-additions-only` over two versions of a block contract (the released one from the tag, the head one), as a Check in this repository, never in fs-tool-release | card 37 |
 
 Sources of rows 36-39: C10, reading check.yml of fs-tool-release main 97e97714 (the local checkout read for rows 1-35 is older).
