@@ -26,7 +26,13 @@ pub fn folder_hash(files: &[(String, Vec<u8>)]) -> String {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(char::from(DIGITS[usize::from(byte >> 4)]));
+        out.push(char::from(DIGITS[usize::from(byte & 15)]));
+    }
+    out
 }
 
 /// What a lock file says: the folder (repo-relative, `/`) and the hash it was frozen with.
@@ -40,7 +46,7 @@ pub struct FrozenLock {
 
 impl FrozenLock {
     /// Reads the lock file `locks/<name>.sha256` (`name` = the file name without `.sha256`): the lines `ordner: <folder>` and
-    /// `sha256: <hex>`, other lines are comments. `None` when the folder is missing, absolute, leaves the repo (`..`), or its last part
+    /// `sha256: <hex>`, other lines are comments. `None` when the folder is missing, absolute (a leading `/`), leaves the repo (`..`), or its last part
     /// is not `name` (a lock for another name or path freezes nothing).
     #[must_use]
     pub fn read(name: &str, text: &str) -> Option<Self> {
@@ -48,9 +54,14 @@ impl FrozenLock {
             text.lines()
                 .filter_map(|line| line.strip_prefix(key)?.strip_prefix(':'))
                 .map(|rest| rest.trim().to_owned())
-                .last()
+                .next_back()
         };
-        let folder = value("ordner")?.trim_matches('/').to_owned();
+        let raw = value("ordner")?;
+        // an absolute folder is no folder of the repo (the old script cut the slash and read it as a relative one; a lock must say it right)
+        if raw.starts_with('/') {
+            return None;
+        }
+        let folder = raw.trim_end_matches('/').to_owned();
         let sha256 = value("sha256")?;
         let bad_part = folder
             .split('/')

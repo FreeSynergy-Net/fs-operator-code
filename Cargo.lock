@@ -124,6 +124,7 @@ dependencies = [
  "fs-object-license-expression",
  "semver",
  "serde_json",
+ "sha2",
  "spdx",
  "toml",
 ]
