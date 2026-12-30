@@ -1,7 +1,7 @@
 //! The frozen folders of a checkout, read from the disk: `locks/<name>.sha256` and the files of the locked folder.
 //!
 //! Pattern: Host reader (reads the disk, the value stays pure) – every lock is read with the rule of `FrozenLock`, a locked folder is listed
-//! (no link followed, files only) and hashed with `folder_hash`; a lock that cannot be read, whose folder is missing or leaves the checkout
+//! (a link inside makes the folder not frozen) and hashed with `folder_hash`; a lock that cannot be read, whose folder is missing or leaves the checkout
 //! freezes nothing.
 
 use std::fs;
@@ -18,8 +18,9 @@ fn list(base: &Path, folder: &Path, out: &mut Vec<(String, Vec<u8>)>) -> io::Res
     entries.sort_by_key(fs::DirEntry::file_name);
     for entry in entries {
         let kind = entry.file_type()?;
+        // a link inside a locked folder cannot be hashed by what it points to: the folder is not frozen (the hash covers regular files only)
         if kind.is_symlink() {
-            continue;
+            return Err(io::Error::other("a link in a locked folder"));
         }
         if kind.is_dir() {
             list(base, &entry.path(), out)?;

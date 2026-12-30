@@ -85,3 +85,12 @@ fn a_frozen_folder_is_still_checked_by_the_other_rules() {
     assert!(!text.contains("pattern-line"), "{text}");
     assert!(text.contains("file-length"), "{text}");
 }
+
+#[cfg(unix)]
+#[test]
+fn a_link_inside_a_frozen_folder_unfreezes_it() {
+    let root = checkout("frozen-link", "v1", None);
+    std::os::unix::fs::symlink("a.rs", root.join("crates/x/src/v1/link.rs")).expect("a link");
+    let text = report(&root);
+    assert!(text.contains("pattern-line"), "{text}");
+}
