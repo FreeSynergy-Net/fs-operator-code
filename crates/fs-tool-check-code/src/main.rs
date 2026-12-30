@@ -1,4 +1,4 @@
-//! The command `fs-check-code`: `fs-check-code <checkout> [--program] [--licences KNOWN ALLOWED EXCEPTIONS] [--floor FILE] [--german-words FILE] [--identity ADDRESS BASE]`.
+//! The command `fs-check-code`: `fs-check-code <checkout> [--program] [--licences KNOWN ALLOWED EXCEPTIONS] [--floor FILE] [--german-words FILE] [--identity ADDRESS BASE] [--blinc-approved FILE TODAY]`.
 //!
 //! Pattern: Command – reads the arguments and the data files, runs `check_files`, prints the report, ends with 0 only when the report is
 //! clean (no error, no refusal, every rule ran).
@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use fs_operator_code::parse_floor;
+use fs_operator_code::{BlincApproval, parse_floor};
 use fs_tool_check_code::{
     Identity, Licences, Settings, check_files, read_checkout, read_commits, read_ids,
 };
@@ -37,6 +37,11 @@ fn settings(args: &[String]) -> Result<(PathBuf, Settings), String> {
             "--floor" => settings.floor = Some(parse_floor(&read(next("a floor file")?)?)?),
             "--german-words" => {
                 settings.german_words = Some(read_ids(&read(next("a word file")?)?));
+            }
+            "--blinc-approved" => {
+                let approved = read(next("an approved file")?)?;
+                let today = next("a date YYYY-MM-DD")?;
+                settings.blinc = Some(BlincApproval::parse(&approved, today)?);
             }
             "--identity" => {
                 let address = next("an address")?.clone();

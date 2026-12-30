@@ -101,6 +101,13 @@ fn a_file_left_out_makes_the_report_not_clean() {
         }),
         floor: Some(vec![]),
         german_words: Some(vec![]),
+        blinc: Some(
+            fs_operator_code::BlincApproval::parse(
+                "fs-blinc-3.3 d47854e69a55a0ebba7663dae29012a3511d28be",
+                "2026-12-30",
+            )
+            .expect("an approval"),
+        ),
         identity: Some(Identity {
             address: "support@freesynergy.net".into(),
             commits: fs_operator_code::CommitList::parse("").expect("an empty list"),

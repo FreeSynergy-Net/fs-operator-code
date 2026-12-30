@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object – plain data; every rule whose data is `None` is reported as not run.
 
-use fs_operator_code::{CommitList, FloorRow};
+use fs_operator_code::{BlincApproval, CommitList, FloorRow};
 
 /// The settings of one run.
 #[derive(Clone, Debug, Default)]
@@ -17,6 +17,8 @@ pub struct Settings {
     pub german_words: Option<Vec<String>>,
     /// The allowed address and the commits of the range (rule `commit-identity`).
     pub identity: Option<Identity>,
+    /// The approved Blinc sources and today's date (rule `blinc-lock`).
+    pub blinc: Option<BlincApproval>,
 }
 
 /// The data of the rule `commit-identity`.
