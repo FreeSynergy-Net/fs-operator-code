@@ -15,7 +15,7 @@
 13. [ ] 30.12. Before a land head: the job `.github/workflows/shadow.yml` and `tests/shadow_run.rs` leave (they name session branches and run with the CI patch); the shadow run moves to the host that serves the proof run.
 14. [ ] 30.12. A `[workspace.package]` with `license.workspace = true` gives no opinion (nothing to inherit from): a finding for a workspace that inherits from nothing.
 16. [ ] 30.12. Data mode: a repository with scaffold.toml and no root Cargo.toml and any Rust file, Cargo.lock or Cargo.toml anywhere is a finding (GATES.md row 2).
-17. [ ] 30.12. Rules `blinc-lock` and `blinc-patch` (the Blinc part of `check_rust_rules.py`: lock, bypass, `[patch]`, cargo config), shadow-proven against the script (GATES.md row 10).
+17. [ ] 30.12. Rule `blinc-patch` (the manifest and cargo-config part of `check_rust_rules.py`: the `.fs-rules.toml` switch, no blinc dependency, no `[patch]`/`[replace]`/`paths`/`[source]` on Blinc or fs-components, one fs-components tag, the config `include` chain, and the lock-with-Blinc bypass check of `.cargo/config`); GATES.md row 10. The approved file becomes a record of the tool data (today only a file); the old URL until 2026-12-31 is dropped after that day.
 18. [ ] 30.12. Rule `lock-sources`: every shared library in exactly one source per Cargo.lock; the list and the strict switch are data (GATES.md row 11).
 19. [ ] 30.12. Rule `workflow-files`: every `.github/workflows/*.yml` parses; the schema of `workflows/` is data (GATES.md row 12).
 20. [ ] 30.12. Rule `guarded-doors`: guarded doors (settings writes, run seats) only where the allow list says; list and exceptions are data of the tool, never of the repository under test (GATES.md row 14).
