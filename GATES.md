@@ -13,7 +13,7 @@ Source: `check.yml`, `scripts/gates.sh` and the scripts it calls, read at fs-too
 | 7 | rust-rules: module doc | rule `module-doc` | have |
 | 8 | rust-rules: Pattern line | rule `pattern-line` (frozen-folder exemption missing) | have, card 1 |
 | 9 | rust-rules: no logic in lib.rs | rule `no-logic-in-lib` | have, shadow finds 4 more |
-| 10 | rust-rules: Blinc lock, bypass, `[patch]`, cargo config (`check_blinc`) | rule `blinc-lock` over the root Cargo.lock (have, shadow equal on 60 locks, 10 with Blinc); rule `blinc-patch` over Cargo.toml and cargo config (the `.fs-rules.toml` switch, patch/replace/paths, one fs-components tag) | lock have, patch card 17 |
+| 10 | rust-rules: Blinc lock, bypass, `[patch]`, cargo config (`check_blinc`) | rule `blinc-lock` over the root Cargo.lock (have, shadow equal on 60 locks, 10 with Blinc); rule `blinc-patch` over Cargo.toml and cargo config (patch/replace/paths/source, dependency pins; the host runs it with `--blinc-program` for a components-only repo that is not fs-components) | both have; one-tag-across-manifests, config `include` chain and lock bypass: card 17 |
 | 11 | lock: one source per shared library in Cargo.lock (`gates-lock`, lock-sources.toml) | rule `lock-sources` (list = data) | card 18 |
 | 12 | files: YAML of `.github/workflows` parses, schema of `workflows/` (`gates-files`) | rule `workflow-files` (parse with a Rust YAML reader; schema = data) | card 19 |
 | 13 | licence: `cargo deny check licenses bans sources` with ONE policy (`licence-gate`) | plain `cargo deny` with the one policy file; plus rule `licence-policy` for the manifest field | plain + have (host data: card 10) |

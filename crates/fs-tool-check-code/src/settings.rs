@@ -9,6 +9,9 @@ use fs_operator_code::{BlincApproval, CommitList, FloorRow};
 pub struct Settings {
     /// The checkout is a PROGRAM repository (bare name `fs-<name>`): the rule `code-in-program` runs over every file.
     pub program: bool,
+    /// The checkout is a migrated program that takes Blinc only through `fs-components` (switch `blinc = "components-only"`, not the
+    /// `fs-components` repository itself): the rule `blinc-patch` runs.
+    pub blinc_program: bool,
     /// The SPDX ids of the licence data (rule `licence-policy`), with the allowed ids and the known exceptions.
     pub licences: Option<Licences>,
     /// The floor rows (rule `security-floor`).

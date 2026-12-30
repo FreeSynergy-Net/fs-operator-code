@@ -1,4 +1,4 @@
-//! The command `fs-check-code`: `fs-check-code <checkout> [--program] [--licences KNOWN ALLOWED EXCEPTIONS] [--floor FILE] [--german-words FILE] [--identity ADDRESS BASE] [--blinc-approved FILE TODAY]`.
+//! The command `fs-check-code`: `fs-check-code <checkout> [--program] [--licences KNOWN ALLOWED EXCEPTIONS] [--floor FILE] [--german-words FILE] [--identity ADDRESS BASE] [--blinc-approved FILE TODAY] [--blinc-program]`.
 //!
 //! Pattern: Command – reads the arguments and the data files, runs `check_files`, prints the report, ends with 0 only when the report is
 //! clean (no error, no refusal, every rule ran).
@@ -24,6 +24,7 @@ fn settings(args: &[String]) -> Result<(PathBuf, Settings), String> {
         let mut next = |what: &str| rest.next().ok_or_else(|| format!("{arg} needs {what}"));
         match arg.as_str() {
             "--program" => settings.program = true,
+            "--blinc-program" => settings.blinc_program = true,
             "--licences" => {
                 let known = read_ids(&read(next("a known file")?)?);
                 let allowed = read_ids(&read(next("an allowed file")?)?);

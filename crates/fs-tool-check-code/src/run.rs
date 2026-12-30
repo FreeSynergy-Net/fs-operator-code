@@ -5,8 +5,8 @@
 use fs_core_operators::{Check, Operator, Outcome};
 use fs_object_finding::Finding;
 use fs_operator_code::{
-    BlincLock, CodeInProgram, CommitIdentity, FileLength, GermanWords, LicencePolicy, ModuleDoc,
-    NoLogicInLib, PatternLine, SecurityFloor, SourceFile,
+    BlincLock, BlincPatch, CodeInProgram, CommitIdentity, FileLength, GermanWords, LicencePolicy,
+    ModuleDoc, NoLogicInLib, PatternLine, SecurityFloor, SourceFile,
 };
 
 use crate::report::{Line, Report};
@@ -75,6 +75,9 @@ pub fn check_files(files: &[SourceFile], settings: &Settings, left_out: usize) -
         }
         if let Some(rule) = &blinc {
             apply(rule, file, &mut report);
+        }
+        if settings.blinc_program {
+            apply(&BlincPatch, file, &mut report);
         }
     }
     if let Some(identity) = &settings.identity {
