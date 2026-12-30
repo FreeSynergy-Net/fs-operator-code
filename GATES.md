@@ -39,6 +39,11 @@ Source: `check.yml`, `scripts/gates.sh` and the scripts it calls, read at fs-too
 | 33 | `fs-release check-pointers` (every published row of the rename map has its generated pointer member) | not a rule: pointer crates are forbidden by the no-shim rule; delete when the last row is gone | card 32 |
 | 34 | `fs-release gate` (architecture tests of CLAUDE.md 7a over the sources) | rules, one per test, each its own head | card 33 |
 | 35 | `fs-release platform-check`, `check-ci-tools`, `check-pin-chain`, `check-approval` (workflow and pin checks over the checkout) | rules over workflow files (`workflow-files` family), data = platform rows | card 34 |
-| 36 | `wasm`, `family`, `verifier-mint` (named by C10) | no gate with these names exists in fs-tool-release main (searched scripts, crates, workflows, data); C10 to say where they live | open question to C10 |
+| 36 | `fs-ci wasm-check` (wasm32 build of the repos on the wasm list; list = data) | plain `cargo check --target wasm32-unknown-unknown` step in the caller, enabled by the list record | plain, card 35 |
+| 37 | `fs-ci check-core-family` (data/core-family.toml: the repos of the core family hold together) | rule `core-family` over Cargo.toml, rows = data | card 36 |
+| 38 | `fs-ci gate` profile signing: verifier minting (only the repo fs-kernel-signing) | stays a step of that one repo, belongs to the release half | release |
+| 39 | `fs-release-chain check-frozen-dependency` | rule `frozen-dependency` over Cargo.toml/lock, records of fs-module-repositories (C10's row 27) | C10 |
 
 Coverage: the caller needs the COVERAGE rule (CHECKLIST 8): every covered file has at least one rule with an opinion, and a rule that was left out is a failure. Without it a green run can mean "nothing looked".
+
+Sources of rows 36-39: C10, reading check.yml of fs-tool-release main 97e97714 (the local checkout read for rows 1-35 is older).

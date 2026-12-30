@@ -26,7 +26,6 @@
 24. [ ] 30.12. Blueprint drift check stays out of this repository until the blueprint tool is replaced (GATES.md row 20): decide its owner.
 25. [ ] 30.12. Package-name allowlist of the `apt-packages` input as a rule or one plain step (GATES.md row 21).
 26. [ ] 30.12. Release job: publish the `fs-check-code` binary as an attested asset (`bin-<full sha>` release with SHA-256 list), downloaded and verified by C7's `actions/tool-bin`; shadow job beside the old gates, then one head per rule until the switch head (A2's CI plan).
-27. [ ] 30.12. Ask C10 where the gates `wasm`, `family` and `verifier-mint` live (GATES.md row 36).
 28. [ ] 30.12. Extend `german-word-in-name` to file names, step ids, call targets and input keys; the shrink-only baseline of `check-english-names` is data (GATES.md row 29).
 29. [ ] 30.12. Rule `crate-name` (GATES.md row 30): keyword in a crate name, a bare name only in a program repo, old names not reused; lists are data.
 30. [ ] 30.12. Rule `crate-sources` (GATES.md row 31): one version and one source per own crate, no git dependency on an own repo in a library, no committed patch onto a neighbour.
@@ -34,3 +33,6 @@
 32. [ ] 30.12. `check-pointers` is deleted with the last pointer row (GATES.md row 33).
 33. [ ] 30.12. The architecture tests of `fs-release gate` as rules, one per test (GATES.md row 34).
 34. [ ] 30.12. Workflow rules for platform-check, check-ci-tools, check-pin-chain and check-approval (GATES.md row 35).
+27. [ ] 30.12. Re-read check.yml of fs-tool-release main (97e97714 or newer) against GATES.md: the checkout read for rows 1-35 was older.
+35. [ ] 30.12. wasm32 gate as a plain caller step enabled by the list record (GATES.md row 36).
+36. [ ] 30.12. Rule `core-family` (GATES.md row 37), rows = data/core-family.toml as records.
