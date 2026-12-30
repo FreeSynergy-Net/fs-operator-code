@@ -4,7 +4,7 @@
 //! `src/`) answers "no opinion" (`Outcome::Nothing`), which is NOT a clean file and never passes a gate. A finding is data: an empty list is a
 //! clean file.
 //!
-//! The rules (the names are registry keys): `file-length`, `module-doc`, `pattern-line`, `no-logic-in-lib`, `code-in-program`, `german-word-in-name` (over a word list handed in as data), `lock-sources` (one version and one source of each library of a list in a lock), `blinc-lock` (over the approved Blinc sources handed in as data), `blinc-patch` (manifests and cargo configs of a program that takes Blinc only through `fs-components`), `commit-identity` (over a `CommitList` and the one allowed address), `security-floor` (over the floor rows handed in as data), `licence-policy` (over the known and the allowed licence ids handed in as data). The checks over the output of a build tool run (input `CommandReport`: the host runs the command and hands over the text): `format-diff` (`cargo fmt --check`), `clippy-lints` (`cargo clippy --message-format=json`), `test-failures` (`cargo test` or `cargo nextest run`), `bin-build` (`cargo build -p <crate> --bins --message-format=short` of a binary crate with default features only).
+//! The rules (the names are registry keys): `file-length`, `module-doc`, `pattern-line`, `no-logic-in-lib`, `code-in-program`, `german-word-in-name` (over a word list handed in as data), `lock-sources` (one version and one source of each library of a list in a lock), `blinc-lock` (over the approved Blinc sources handed in as data), `blinc-patch` (manifests and cargo configs of a program that takes Blinc only through `fs-components`), `commit-identity` (over a `CommitList` and the one allowed address), `security-floor` (over the floor rows handed in as data), `licence-policy` (over the known and the allowed licence ids handed in as data). The checks over the output of a build tool run (input `CommandReport`: the host runs the command and hands over the text): `format-diff` (`cargo fmt --check`), `clippy-lints` (`cargo clippy --message-format=json`), `test-failures` (`cargo test` or `cargo nextest run`), `door-use` (a rule over `DoorEvidence`, the uses of the guarded doors found by a lint run, judged against `DoorExceptions`), `bin-build` (`cargo build -p <crate> --bins --message-format=short` of a binary crate with default features only).
 //! The frozen folders (`FrozenLock`, `FrozenFolders`, `folder_hash`): a folder with a lock file whose hash still matches is exempt from `pattern-line` only; the host lists the folder and asks `covers` before it applies that one rule.
 //!
 //! The crate depends on `fs-core-operators` and `fs-object-finding` among the FreeSynergy crates.
@@ -24,6 +24,9 @@ mod clippy_lints;
 mod command_report;
 mod commit_identity;
 mod commit_list;
+mod door_evidence;
+mod door_exceptions;
+mod door_use;
 mod file_length;
 mod finding;
 mod floor_data;
@@ -48,6 +51,9 @@ pub use clippy_lints::ClippyLints;
 pub use command_report::CommandReport;
 pub use commit_identity::CommitIdentity;
 pub use commit_list::{CommitLine, CommitList};
+pub use door_evidence::{DoorEvidence, DoorUse};
+pub use door_exceptions::{Counted, DoorExceptions, Holder, NotYet};
+pub use door_use::DoorUses;
 pub use file_length::{FILE_HARD_LIMIT, FILE_SOFT_LIMIT, FileLength};
 pub use floor_data::{FloorRow, parse_floor};
 pub use format_diff::FormatDiff;
