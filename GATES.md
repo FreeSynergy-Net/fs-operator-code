@@ -32,6 +32,13 @@ Source: `check.yml`, `scripts/gates.sh` and the scripts it calls, read at fs-too
 | 26 | floor: no dependency below its first good version (`fs-tool-floor-check`, data/security-floor.toml) | rule `security-floor`, floor list as records | have, list = C10 |
 | 27 | tool lists (crate-owners-pinned, crate-sources, crate-yanks, allowed-registries, ...) read by frozen-dependency, owner pin, registry allow | records of fs-module-repositories; rules `frozen-dependency`, `owner-pin`, `registry-allow` | C10 (one reader wave) |
 | 28 | allow-list input steps of check.yml (test-env lines, package names) | input checks of the workflow, not rules over the checkout: rule `allowed-words` or removed with the step | decide with row 21 |
-| 29 | commands, package-line, wasm, family, verifier-mint (named by C10, not read by me yet) | not mapped | to read first: card 27 |
+| 29 | `fs-release check-english-names` (no German word in file names, step ids, input keys, Rust item names; shrink-only baseline) | rule `german-word-in-name` extended to the other name kinds; the baseline = data | have for Rust names, card 28 |
+| 30 | `fs-release check-crate-names` (keyword in crate name, bare `fs-<name>` only in a program repo, old names not reused) | rule `crate-name` over Cargo.toml names, lists = data | card 29 |
+| 31 | `fs-release check-sources` (one version and source per own crate, no git dependency on an own repo in a library, no committed patch onto a neighbour) and the library-mode step `sources` | rule `crate-sources` over Cargo.toml and Cargo.lock | card 30 |
+| 32 | step `package-line` (library mode): `cargo package --no-verify` of all publishable packages | plain cargo step; tied to the deleted fs-crates index, so decide at the switch whether it stays | plain, card 31 |
+| 33 | `fs-release check-pointers` (every published row of the rename map has its generated pointer member) | not a rule: pointer crates are forbidden by the no-shim rule; delete when the last row is gone | card 32 |
+| 34 | `fs-release gate` (architecture tests of CLAUDE.md 7a over the sources) | rules, one per test, each its own head | card 33 |
+| 35 | `fs-release platform-check`, `check-ci-tools`, `check-pin-chain`, `check-approval` (workflow and pin checks over the checkout) | rules over workflow files (`workflow-files` family), data = platform rows | card 34 |
+| 36 | `wasm`, `family`, `verifier-mint` (named by C10) | no gate with these names exists in fs-tool-release main (searched scripts, crates, workflows, data); C10 to say where they live | open question to C10 |
 
 Coverage: the caller needs the COVERAGE rule (CHECKLIST 8): every covered file has at least one rule with an opinion, and a rule that was left out is a failure. Without it a green run can mean "nothing looked".
