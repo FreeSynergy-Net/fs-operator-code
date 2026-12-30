@@ -44,7 +44,12 @@ fn walk(root: &Path, folder: &Path, all: bool, out: &mut Checkout) -> io::Result
         let is_rust = path
             .extension()
             .is_some_and(|extension| extension.eq_ignore_ascii_case("rs"));
-        let wanted = all || is_rust || name == "Cargo.toml" || name == "Cargo.lock";
+        let in_cargo_folder = path
+            .parent()
+            .and_then(Path::file_name)
+            .is_some_and(|folder| folder == ".cargo");
+        let is_config = in_cargo_folder && (name == "config.toml" || name == "config");
+        let wanted = all || is_rust || is_config || name == "Cargo.toml" || name == "Cargo.lock";
         if !wanted {
             continue;
         }
