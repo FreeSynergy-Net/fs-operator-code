@@ -19,13 +19,9 @@ fn texts(log: &str) -> Vec<String> {
 
 #[test]
 fn the_allowed_address_on_both_sides_is_clean() {
-    assert!(
-        texts(&format!(
-            "{A} support@freesynergy.net SUPPORT@freesynergy.net\n"
-        ))
-        .is_empty()
-    );
-    assert!(texts("").is_empty());
+    let clean = format!("{A} support@freesynergy.net SUPPORT@freesynergy.net\n");
+    assert_eq!(texts(&clean), Vec::<String>::new());
+    assert_eq!(texts(""), Vec::<String>::new());
 }
 
 #[test]
