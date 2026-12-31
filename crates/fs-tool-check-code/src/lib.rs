@@ -15,7 +15,7 @@ mod run;
 mod settings;
 mod walk;
 
-pub use frozen::read_frozen;
+pub use frozen::{FrozenRead, read_frozen};
 pub use git::read_commits;
 pub use ids::read_ids;
 pub use report::{Line, Report};

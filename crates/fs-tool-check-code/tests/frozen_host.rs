@@ -94,3 +94,20 @@ fn a_link_inside_a_frozen_folder_unfreezes_it() {
     let text = report(&root);
     assert!(text.contains("pattern-line"), "{text}");
 }
+
+#[test]
+fn a_lock_that_is_not_understood_is_a_refusal_in_the_report() {
+    let root = checkout("frozen-refused", "v1", None);
+    fs::write(
+        root.join("locks/old.sha256"),
+        "ordner: crates/x/src/v1\nsha256: x\n",
+    )
+    .expect("a lock");
+    let text = report(&root);
+    assert!(
+        text.contains("locks/old.sha256 refused frozen-folder line-unknown"),
+        "{text}"
+    );
+    // the valid lock beside it still freezes its folder
+    assert!(!text.contains("v1/a.rs:1:1 error pattern-line"), "{text}");
+}

@@ -2,7 +2,9 @@
 //!
 //! Pattern: Value object – plain data; every rule whose data is `None` is reported as not run.
 
-use fs_operator_code::{BlincApproval, CommitList, FloorRow, FrozenFolders};
+use fs_operator_code::{BlincApproval, CommitList, FloorRow};
+
+use crate::FrozenRead;
 
 /// The settings of one run.
 #[derive(Clone, Debug, Default)]
@@ -22,8 +24,8 @@ pub struct Settings {
     pub identity: Option<Identity>,
     /// The approved Blinc sources and today's date (rule `blinc-lock`).
     pub blinc: Option<BlincApproval>,
-    /// The frozen folders (read from `locks/`): the rule `pattern-line` is not asked of a file below one.
-    pub frozen: FrozenFolders,
+    /// The frozen folders (read from `locks/`, with the lock files that were refused): the rule `pattern-line` is not asked of a file below one.
+    pub frozen: FrozenRead,
 }
 
 /// The data of the rule `commit-identity`.

@@ -46,28 +46,44 @@ pub struct FrozenLock {
 
 impl FrozenLock {
     /// Reads the lock file `locks/<name>.sha256` (`name` = the file name without `.sha256`): the lines `folder: <folder>` and
-    /// `sha256: <hex>`, other lines are comments. `None` when the folder is missing, absolute (a leading `/`), leaves the repo (`..`), or its last part
-    /// is not `name` (a lock for another name or path freezes nothing).
-    #[must_use]
-    pub fn read(name: &str, text: &str) -> Option<Self> {
-        let value = |key: &str| {
-            text.lines()
-                .filter_map(|line| line.strip_prefix(key)?.strip_prefix(':'))
-                .map(|rest| rest.trim().to_owned())
-                .next_back()
-        };
-        let raw = value("folder")?;
-        // an absolute folder is no folder of the repo (the old script cut the slash and read it as a relative one; a lock must say it right)
-        if raw.starts_with('/') {
-            return None;
+    /// `sha256: <64 lower case hex digits>`; a line that starts with `#` and an empty line are comments, EVERY other line is refused (a lock
+    /// that still says `ordner:` is a refusal, never a lock that silently freezes nothing).
+    ///
+    /// # Errors
+    /// The code of the refusal: `line-unknown`, `folder-missing`, `folder-bad` (absolute, leaves the repo, empty part), `name-mismatch` (the
+    /// last part of the folder is not `name`), `hash-missing`, `hash-bad` (not 64 lower case hex digits).
+    pub fn parse(name: &str, text: &str) -> Result<Self, &'static str> {
+        let (mut folder, mut sha256) = (None, None);
+        for line in text.lines().map(str::trim_end) {
+            if line.trim().is_empty() || line.starts_with('#') {
+                continue;
+            }
+            match line.split_once(':') {
+                Some(("folder", rest)) => folder = Some(rest.trim().to_owned()),
+                Some(("sha256", rest)) => sha256 = Some(rest.trim().to_owned()),
+                _ => return Err("line-unknown"),
+            }
         }
+        let raw = folder.ok_or("folder-missing")?;
         let folder = raw.trim_end_matches('/').to_owned();
-        let sha256 = value("sha256")?;
         let bad_part = folder
             .split('/')
             .any(|part| part.is_empty() || part == "..");
-        let named = folder.rsplit('/').next() == Some(name);
-        (!folder.is_empty() && !bad_part && named).then_some(Self { folder, sha256 })
+        if raw.starts_with('/') || folder.is_empty() || bad_part {
+            return Err("folder-bad");
+        }
+        if folder.rsplit('/').next() != Some(name) {
+            return Err("name-mismatch");
+        }
+        let sha256 = sha256.ok_or("hash-missing")?;
+        let hex = sha256.len() == 64
+            && sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        if !hex {
+            return Err("hash-bad");
+        }
+        Ok(Self { folder, sha256 })
     }
 }
 

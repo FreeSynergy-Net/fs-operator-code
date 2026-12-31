@@ -56,10 +56,17 @@ pub fn check_files(files: &[SourceFile], settings: &Settings, left_out: usize) -
             report.not_run.push(name);
         }
     }
+    for (place, code) in &settings.frozen.refused {
+        report.lines.push(Line::Refused(
+            "frozen-folder".to_owned(),
+            place.clone(),
+            code.clone(),
+        ));
+    }
     for file in files {
         apply(&FileLength, file, &mut report);
         apply(&ModuleDoc, file, &mut report);
-        if !settings.frozen.covers(file.path()) {
+        if !settings.frozen.folders.covers(file.path()) {
             apply(&PatternLine, file, &mut report);
         }
         apply(&NoLogicInLib, file, &mut report);

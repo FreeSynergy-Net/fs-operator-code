@@ -57,11 +57,21 @@ fn hash_of(root: &Path, folder: &str) -> Option<String> {
     Some(folder_hash(&files))
 }
 
-/// The folders of `root` that are frozen now: the locks of `root/locks/*.sha256` whose folder still has the locked hash. No `locks` folder
-/// is no frozen folder.
+/// What the `locks` folder of a checkout says.
+#[derive(Clone, Debug, Default)]
+pub struct FrozenRead {
+    /// The folders that are frozen now.
+    pub folders: FrozenFolders,
+    /// The lock files that were refused: the path (`locks/<name>.sha256`) and the code of the refusal.
+    pub refused: Vec<(String, String)>,
+}
+
+/// The locks of `root/locks/*.sha256` whose folder still has the locked hash, and the locks that are refused (a lock that cannot be
+/// understood is a red line of the report, never a lock that silently freezes nothing). No `locks` folder is no frozen folder.
 #[must_use]
-pub fn read_frozen(root: &Path) -> FrozenFolders {
+pub fn read_frozen(root: &Path) -> FrozenRead {
     let mut locks = Vec::new();
+    let mut refused = Vec::new();
     if let Ok(entries) = fs::read_dir(root.join("locks")) {
         let mut names: Vec<_> = entries.flatten().map(|entry| entry.path()).collect();
         names.sort();
@@ -73,11 +83,18 @@ pub fn read_frozen(root: &Path) -> FrozenFolders {
             else {
                 continue;
             };
-            let Ok(text) = fs::read_to_string(&path) else {
-                continue;
-            };
-            locks.extend(FrozenLock::read(name, &text));
+            let place = format!("locks/{name}.sha256");
+            match fs::read_to_string(&path) {
+                Ok(text) => match FrozenLock::parse(name, &text) {
+                    Ok(lock) => locks.push(lock),
+                    Err(code) => refused.push((place, code.to_owned())),
+                },
+                Err(_) => refused.push((place, "unreadable".to_owned())),
+            }
         }
     }
-    FrozenFolders::verified(&locks, |folder| hash_of(root, folder))
+    FrozenRead {
+        folders: FrozenFolders::verified(&locks, |folder| hash_of(root, folder)),
+        refused,
+    }
 }
