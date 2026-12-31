@@ -1,0 +1,55 @@
+# The shadow run of the doors gate: the new host (`fs-check-doors` of this repository) beside the old tool (`fs-door-check` of fs-tool-release)
+# over the same shallow checkouts and the same central lists. It starts only on a push of the branch `unreviewed/c5-shadow-doors` (a workflow that is
+# not on the default branch cannot be started by hand) and gates nothing: it prints, per repository, both exit codes and the differences of the
+# normalized findings, and keeps both raw reports as an artifact. A repository that neither tool can run (a dependency not found) shows the same
+# NOT RUN in both.
+name: shadow-doors
+on:
+  push:
+    branches: ['unreviewed/c5-shadow-doors']
+
+permissions:
+  contents: read
+
+jobs:
+  shadow-doors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: 1.99.1
+      - name: Build the new host (this head, the patch by sha) and the old tool (main of fs-tool-release)
+        run: |
+          cargo build --locked -p fs-tool-check-doors --config .fs/ci-patch.toml
+          git clone --depth 1 --quiet https://github.com/FreeSynergy-Net/fs-tool-release.git "$RUNNER_TEMP/tool"
+          (cd "$RUNNER_TEMP/tool" && cargo build --locked -p fs-door-check)
+      - name: Clone the repositories of the list (public, shallow)
+        run: |
+          mkdir -p "$RUNNER_TEMP/repos"
+          while read -r name; do
+            git clone --depth 1 --quiet "https://github.com/FreeSynergy-Net/$name.git" "$RUNNER_TEMP/repos/$name" || echo "skipped: $name"
+          done < crates/fs-tool-check-doors/tests/data/shadow-doors-repos.txt
+          ls "$RUNNER_TEMP/repos"
+      - name: Both tools over the same checkouts, the differences
+        run: |
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"
+          conf="$RUNNER_TEMP/tool/configs/doors"
+          new="$PWD/target/debug/fs-check-doors"; old="$RUNNER_TEMP/tool/target/debug/fs-door-check"
+          # the same words for both reports: "use <file>:<line>:<column> <path>", "unresolved <path>", "silent <package>", "feature <package>/<feature>"
+          norm_old() { sed -n -e 's/^doors RED: \([^ ]*:[0-9]*:[0-9]*\) uses \([^ ]*\) (.*/use \1 \2/p' -e 's/^doors RED: \([^ ]*\) does not resolve.*/unresolved \1/p' -e 's/^doors RED: package \([^ ]*\) did not report.*/silent \1/p' -e 's/^doors RED: package [^:]*: .* test-only feature \([^ ]*\);.*/feature \1/p' "$1" | sort; }
+          norm_new() { sed -n -e 's/^\([^ ]*:[0-9]*:[0-9]*\) error door-use \(.*\)$/use \1 \2/p' -e 's/^[^ ]* error door-unresolved \(.*\)$/unresolved \1/p' -e 's/^[^ ]* error door-silent \(.*\)$/silent \1/p' -e 's/^[^ ]* error test-only-feature \(.*\)$/feature \1/p' "$1" | sort; }
+          for dir in "$RUNNER_TEMP"/repos/*/; do
+            name="$(basename "$dir")"
+            "$old" "$dir" --conf "$conf" --repo "$name" > "$out/$name.old" 2> "$out/$name.old.err"; rc_old=$?
+            "$new" "$dir" --conf "$conf" --repo "$name" > "$out/$name.new" 2> "$out/$name.new.err"; rc_new=$?
+            norm_old "$out/$name.old" > "$out/$name.old.norm"; norm_new "$out/$name.new" > "$out/$name.new.norm"
+            echo "== $name: old rc=$rc_old new rc=$rc_new, old findings $(wc -l < "$out/$name.old.norm"), new findings $(wc -l < "$out/$name.new.norm")"
+            diff "$out/$name.old.norm" "$out/$name.new.norm" | sed 's/^/   /' || true
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shadow-doors-reports
+          path: ${{ runner.temp }}/out
