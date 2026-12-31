@@ -1,0 +1,19 @@
+[package]
+name = "fs-tool-check-doors"
+description = "FreeSynergy tool: runs clippy with the central list of guarded doors, reads the dependency graph, hands both to the rules door-use and test-only-feature of fs-operator-code and prints the findings (host of the doors gate; no rule of its own)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-operator-code = { version = "0.1.0", path = "../fs-operator-code", registry = "freesynergy" }
+fs-core-operators = { version = "0.1.0", registry = "freesynergy" }
+fs-object-finding = { version = "0.1.0", registry = "freesynergy" }
+# Clippy finds the calls (type resolved); cargo_metadata reads its messages and the dependency graph (MIT, already used by the old doors tool).
+cargo_metadata = "0.18"
+toml = "1"
+
