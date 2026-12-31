@@ -58,6 +58,13 @@ fn clippy_command(options: &Options, libs: bool, bins: bool) -> Result<Command, 
         .conf
         .canonicalize()
         .map_err(|why| format!("{}: {why}", options.conf.display()))?;
+    // the value goes into a TOML string of a `--config` argument: a quote in the path would break it (it fails, never passes), so it is refused
+    if conf.to_string_lossy().contains('\'') {
+        return Err(format!(
+            "{}: a single quote in the folder of the central list",
+            conf.display()
+        ));
+    }
     let mut command = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_owned()));
     command.current_dir(&options.root).args([
         "clippy",
