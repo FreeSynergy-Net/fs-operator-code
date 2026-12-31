@@ -22,7 +22,7 @@ fn checkout(name: &str, lock_name: &str, hash: Option<&str>) -> PathBuf {
     fs::create_dir_all(root.join("locks")).expect("locks");
     fs::write(
         root.join(format!("locks/{lock_name}.sha256")),
-        format!("ordner: crates/x/src/v1\nsha256: {hash}\n"),
+        format!("folder: crates/x/src/v1\nsha256: {hash}\n"),
     )
     .expect("a lock");
     fs::write(root.join("crates/x/src/lib.rs"), "//! Root.\n").expect("a root");

@@ -2,7 +2,7 @@
 //! rule `pattern-line` is not asked of a `.rs` file below such a folder (and no other rule is skipped).
 //!
 //! Pattern: Value object over data handed in – the host lists the files of a folder (path, bytes) and the text of the lock files; this
-//! reads the lock, hashes the listing the way `tools/hash-ordner.sh` does and says whether a path is covered. It never reads a file.
+//! reads the lock, hashes the listing the way `tools/hash-folder.sh` does and says whether a path is covered. It never reads a file.
 
 use sha2::{Digest, Sha256};
 
@@ -45,7 +45,7 @@ pub struct FrozenLock {
 }
 
 impl FrozenLock {
-    /// Reads the lock file `locks/<name>.sha256` (`name` = the file name without `.sha256`): the lines `ordner: <folder>` and
+    /// Reads the lock file `locks/<name>.sha256` (`name` = the file name without `.sha256`): the lines `folder: <folder>` and
     /// `sha256: <hex>`, other lines are comments. `None` when the folder is missing, absolute (a leading `/`), leaves the repo (`..`), or its last part
     /// is not `name` (a lock for another name or path freezes nothing).
     #[must_use]
@@ -56,7 +56,7 @@ impl FrozenLock {
                 .map(|rest| rest.trim().to_owned())
                 .next_back()
         };
-        let raw = value("ordner")?;
+        let raw = value("folder")?;
         // an absolute folder is no folder of the repo (the old script cut the slash and read it as a relative one; a lock must say it right)
         if raw.starts_with('/') {
             return None;
