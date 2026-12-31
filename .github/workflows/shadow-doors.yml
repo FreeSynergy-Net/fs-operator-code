@@ -1,4 +1,4 @@
-# The shadow run of the doors gate: the new host (`fs-check-doors` of this repository) beside the old tool (`fs-door-check` of fs-tool-release)
+# The shadow run of the doors gate: the new host (`fs-tool-check-doors` of this repository) beside the old tool (`fs-door-check` of fs-tool-release)
 # over the same shallow checkouts and the same central lists. It starts only on a push of the branch `unreviewed/c5-shadow-doors` (a workflow that is
 # not on the default branch cannot be started by hand) and gates nothing: it prints, per repository, both exit codes and the differences of the
 # normalized findings, and keeps both raw reports as an artifact. A repository that neither tool can run (a dependency not found) shows the same
@@ -38,7 +38,7 @@ jobs:
           set +e  # a tool that cannot run (rc 2) is a result of this run, not the end of it
           out="$RUNNER_TEMP/out"; mkdir -p "$out"
           conf="$RUNNER_TEMP/tool/configs/doors"
-          new="$PWD/target/debug/fs-check-doors"; old="$RUNNER_TEMP/tool/target/debug/fs-door-check"
+          new="$PWD/target/debug/fs-tool-check-doors"; old="$RUNNER_TEMP/tool/target/debug/fs-door-check"
           # the same words for both reports: "use <file>:<line>:<column> <path>", "unresolved <path>", "silent <package>", "feature <package>/<feature>"
           norm_old() { sed -n -e 's/^doors RED: \([^ ]*:[0-9]*:[0-9]*\) uses \([^ ]*\) (.*/use \1 \2/p' -e 's/^doors RED: \([^ ]*\) does not resolve.*/unresolved \1/p' -e 's/^doors RED: package \([^ ]*\) did not report.*/silent \1/p' -e 's/^doors RED: package [^:]*: .* test-only feature \([^ ]*\);.*/feature \1/p' "$1" | sort; }
           norm_new() { sed -n -e 's/^\([^ ]*:[0-9]*:[0-9]*\) error door-use \(.*\)$/use \1 \2/p' -e 's/^[^ ]* error door-unresolved \(.*\)$/unresolved \1/p' -e 's/^[^ ]* error door-silent \(.*\)$/silent \1/p' -e 's/^[^ ]* error test-only-feature \(.*\)$/feature \1/p' "$1" | sort; }

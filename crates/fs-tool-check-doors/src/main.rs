@@ -1,4 +1,4 @@
-//! `fs-check-doors <repo root> --conf <dir> [--repo <name>] [--locked] [-p <package>]...`: rc 0 green, 1 findings, 2 could not run.
+//! `fs-tool-check-doors <repo root> --conf <dir> [--repo <name>] [--locked] [-p <package>]...`: rc 0 green, 1 findings, 2 could not run.
 //!
 //! Pattern: Command – reads the arguments, runs `check`, prints the findings, ends with 0 only when there is no error.
 
@@ -50,7 +50,7 @@ fn options() -> Result<Options, String> {
         }
     }
     let (Some(root), Some(conf)) = (root, conf) else {
-        return Err("usage: fs-check-doors <repo root> --conf <dir> [--repo <name>] [--locked] [-p <package>]".to_owned());
+        return Err("usage: fs-tool-check-doors <repo root> --conf <dir> [--repo <name>] [--locked] [-p <package>]".to_owned());
     };
     let repo = repo.unwrap_or_else(|| repo_name(&root));
     Ok(Options {
