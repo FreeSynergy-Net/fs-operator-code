@@ -42,14 +42,22 @@ jobs:
           # the same words for both reports: "use <file>:<line>:<column> <path>", "unresolved <path>", "silent <package>", "feature <package>/<feature>"
           norm_old() { sed -n -e 's/^doors RED: \([^ ]*:[0-9]*:[0-9]*\) uses \([^ ]*\) (.*/use \1 \2/p' -e 's/^doors RED: \([^ ]*\) does not resolve.*/unresolved \1/p' -e 's/^doors RED: package \([^ ]*\) did not report.*/silent \1/p' -e 's/^doors RED: package [^:]*: .* test-only feature \([^ ]*\);.*/feature \1/p' "$1" | sort; }
           norm_new() { sed -n -e 's/^\([^ ]*:[0-9]*:[0-9]*\) error door-use \(.*\)$/use \1 \2/p' -e 's/^[^ ]* error door-unresolved \(.*\)$/unresolved \1/p' -e 's/^[^ ]* error door-silent \(.*\)$/silent \1/p' -e 's/^[^ ]* error test-only-feature \(.*\)$/feature \1/p' "$1" | sort; }
+          # both <label> <checkout> <repo name> [extra arguments]: both tools over one checkout, the same arguments
+          both() {
+            label="$1"; dir="$2"; name="$3"; shift 3
+            "$old" "$dir" --conf "$conf" --repo "$name" "$@" > "$out/$label.old" 2> "$out/$label.old.err"; rc_old=$?
+            "$new" "$dir" --conf "$conf" --repo "$name" "$@" > "$out/$label.new" 2> "$out/$label.new.err"; rc_new=$?
+            norm_old "$out/$label.old" > "$out/$label.old.norm"; norm_new "$out/$label.new" > "$out/$label.new.norm"
+            echo "== $label: old rc=$rc_old new rc=$rc_new, old findings $(wc -l < "$out/$label.old.norm"), new findings $(wc -l < "$out/$label.new.norm")"
+            diff "$out/$label.old.norm" "$out/$label.new.norm" | sed 's/^/   /' || true
+          }
           for dir in "$RUNNER_TEMP"/repos/*/; do
-            name="$(basename "$dir")"
-            "$old" "$dir" --conf "$conf" --repo "$name" > "$out/$name.old" 2> "$out/$name.old.err"; rc_old=$?
-            "$new" "$dir" --conf "$conf" --repo "$name" > "$out/$name.new" 2> "$out/$name.new.err"; rc_new=$?
-            norm_old "$out/$name.old" > "$out/$name.old.norm"; norm_new "$out/$name.new" > "$out/$name.new.norm"
-            echo "== $name: old rc=$rc_old new rc=$rc_new, old findings $(wc -l < "$out/$name.old.norm"), new findings $(wc -l < "$out/$name.new.norm")"
-            diff "$out/$name.old.norm" "$out/$name.new.norm" | sed 's/^/   /' || true
+            both "$(basename "$dir")" "$dir" "$(basename "$dir")"
           done
+          # the fixtures of the old tool: red has forbidden uses (both must find the same), green has none
+          fixtures="$RUNNER_TEMP/tool/tests/fixtures/doors-gate"
+          both fixture-red "$fixtures" doors-red -p doors-red
+          both fixture-green "$fixtures" doors-green -p doors-green
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
