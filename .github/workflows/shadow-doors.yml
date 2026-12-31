@@ -34,6 +34,7 @@ jobs:
           ls "$RUNNER_TEMP/repos"
       - name: Both tools over the same checkouts, the differences
         run: |
+          set +e  # a tool that cannot run (rc 2) is a result of this run, not the end of it
           out="$RUNNER_TEMP/out"; mkdir -p "$out"
           conf="$RUNNER_TEMP/tool/configs/doors"
           new="$PWD/target/debug/fs-check-doors"; old="$RUNNER_TEMP/tool/target/debug/fs-door-check"
